@@ -1,13 +1,3 @@
-"""
-make_demo_window.py  -  Step 5e: save one real test window for demo.py
-Saves one real 16-minute zero-day test window (the one with the most attacking devices) as
-examples/sample_window.npz,
-ready for the TensorFlow Lite demo: device features standardised with the training-period
-statistics (exactly as in convert_to_tflite.py), the GCN-normalised adjacency, the GAT neighbour mask,
-the IP address and the true label of every device.
-Needs data_raw/nf-ton-iot-v3/node_graphs.npz (build_device_graphs.py).  Usage: python 5_edge_deployment/make_demo_window.py
-"""
-
 import os
 import numpy as np
 
