@@ -1,15 +1,3 @@
-"""
-extra_figures.py  -  Step 6d: extra figures (seed spread, model size, gateway speed)
-Extra result figures for the repository (same style and colours as paper_figures.py), drawn from
-the files in results/ only, so they need no dataset:
-
-  mcc_spread.png     device-level MCC per model and seed, with the mean and 95% CI (known vs zero-day)
-  edge_tradeoff.png  model size vs MCC: compressed GraphSAGE, Random Forests, TFLite device GNNs
-  gateway_speed.png  simulated one-core gateway: time to process each window vs time it took to arrive
-
-Run after collect_results.py, confidence.py and convert_to_tflite.py. Writes to figures/.
-"""
-
 import os
 import numpy as np
 import pandas as pd
