@@ -1,15 +1,3 @@
-"""
-training_curves.py  -  Step 3b: loss and MCC per epoch, and where early stopping stops
-Learning curves of the device-level models on the zero-day split (seed 0), with exactly the
-settings of train_device_models.py (Adam, lr 0.005, weight decay 5e-4, dropout 0.3, class-weighted
-loss). Every model is trained for the full 300 epochs so the whole curve is visible; the epoch that
-early stopping keeps (lowest validation loss, patience 30) is marked on the plot.
-The zero-day test MCC is logged for every epoch only to draw it - it is never used to pick a model.
-
-Needs data_raw/nf-ton-iot-v3/node_graphs.npz.  Usage: python 3_find_hacked_devices/training_curves.py
-Writes results/training_curves.csv and figures/training_curves.png.
-"""
-
 import os
 import numpy as np
 import pandas as pd
