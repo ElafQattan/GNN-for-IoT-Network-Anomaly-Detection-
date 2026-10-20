@@ -1,23 +1,3 @@
-"""
-convert_to_tflite.py  -  Step 5b: convert GCN and GAT to TensorFlow Lite
-Course tool: TensorFlow Lite for edge deployment, on REAL traffic.
-
-The device-classification GCN and GAT (train_device_models.py) are rebuilt in
-Keras with dense message passing over each window's device graph, trained on
-the temporal split (training period), converted to TensorFlow Lite and run
-window by window with the TFLite interpreter, the runtime used on phones,
-Raspberry Pi boards and IoT gateways. Graph size varies per window, so the
-TFLite models take a dynamic number of devices.
-
-  TFLite FP32          float model
-  TFLite INT8 weights  dynamic-range quantization (8-bit weights, float compute)
-
-Reported on the test period (last 20% of time): MCC, attack-sending devices
-detected, false alarms, .tflite file size and median latency per window.
-Run with a Python that has TensorFlow (no PyTorch needed):  python convert_to_tflite.py
-Writes results/tflite_edge.csv and models/{gcn,gat}_devices.tflite.
-"""
-
 import os
 import time
 import numpy as np
