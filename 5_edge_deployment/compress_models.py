@@ -1,18 +1,3 @@
-"""
-compress_models.py  -  Step 5a: pruning + 8-bit quantization of the models, size against MCC
-Edge optimisation of the real-traffic detectors (NF-ToN-IoT-v3), on the same models as the paper:
-
-  E-GNN (graph)     : INT8 weights; global L1 pruning 50/70/90% + fine-tuning
-  Random Forest     : fewer / shallower trees
-
-Split: temporal with training-period validation (as the main experiments),
-TTL dropped. For each variant we report storage size, quality (MCC) and
-throughput in flows per second on ONE CPU thread, i.e. what a
-small city gateway with a single core could inspect.
-
-Usage:  python compress_models.py [--seed 0]
-"""
-
 import sys
 import argparse
 import copy
@@ -40,7 +25,6 @@ SPARSITIES = [0.5, 0.7, 0.9]
 
 
 def prune_model(model, sparsity, finetune):
-    """Global L1 pruning of all weight matrices, fine-tune with the mask fixed, make permanent."""
     model = copy.deepcopy(model)
     params = weight_tensors(model)
     prune.global_unstructured(params, pruning_method=prune.L1Unstructured, amount=sparsity)
