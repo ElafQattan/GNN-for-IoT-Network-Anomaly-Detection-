@@ -1,19 +1,3 @@
-"""
-collect_results.py  -  Step 6a: put all runs together into the results/*_final.csv files
-Assembles the result files used by the report and the paper (suffix _final), so they never mix
-two different test periods:
-
-  known attacks (protocol "random")  : the original random-split runs
-  zero-day attacks (protocol "temporal"): the zero-day runs with tag zd60 - train on the first 60%
-      of the traffic, test on the last 40% (60-100%), scoring only normal traffic and attack types
-      that never appear in training (--test-start 0.6 --unseen-only)
-
-Device level  : node_classification_{known,zd60}.csv, node_per_class_{known,zd60}.csv, node_scores_{known,zd60}.csv.gz
-Connection    : nf_ton_iot_v3_results_*.csv / nf_ton_iot_v3_per_class_*.csv (tags below)
-Edge          : edge_real_seed0_zd60.csv, edge_demo_zd60.csv, tflite_edge_zd60.csv
-Usage: python collect_results.py   (run after the zd60 experiments)
-"""
-
 import os
 import shutil
 import pandas as pd
