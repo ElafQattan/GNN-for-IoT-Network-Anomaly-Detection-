@@ -1,0 +1,9 @@
+# the dataset is downloaded separately (data/README.md)
+data_raw/
+*.zip
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*_env/

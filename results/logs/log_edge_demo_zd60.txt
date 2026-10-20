@@ -1,0 +1,26 @@
+C:\Users\elafb\Documents\GitHub\gnn-iot-intrusion-detection\gnn_env\lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Training E-GNN on the training period...
+    epoch 01 | train 0.4140 | val 0.3197 | 50s
+    epoch 02 | train 0.2717 | val 0.2717 | 48s
+    epoch 03 | train 0.2368 | val 0.3266 | 50s
+    epoch 04 | train 0.2422 | val 0.2682 | 49s
+    epoch 05 | train 0.2293 | val 0.3424 | 52s
+    epoch 06 | train 0.2099 | val 0.2324 | 45s
+    epoch 07 | train 0.2095 | val 0.2662 | 51s
+    epoch 08 | train 0.1888 | val 0.2272 | 49s
+    epoch 09 | train 0.2005 | val 0.2489 | 50s
+    epoch 10 | train 0.1736 | val 0.2218 | 52s
+Edge model: pruned 70% + INT8, 39.9 KB
+
+======================================================================
+SIMULATED SMART-CITY GATEWAY (1 CPU core, compressed E-GNN; time = graph building + inference)
+======================================================================
+  model size                      : 39.9 KB
+  test windows processed          : 221 (11,008,104 flows)
+  processing time per window      : median 84 ms, max 162 ms
+  gateway throughput              : median 592,145 flows/s
+  busiest second in the dataset   : 16,819 flows/s
+  real-time factor (arrival/proc) : median 4,461x, worst 39.6x  (>1 = keeps up)
+  detection quality on the stream : MCC 0.709
+Saved: results/edge_demo.csv

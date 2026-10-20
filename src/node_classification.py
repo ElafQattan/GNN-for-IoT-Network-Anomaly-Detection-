@@ -1,0 +1,189 @@
+"""
+node_classification.py
+-----------------------
+Course task on real traffic: detect ATTACK-SENDING (compromised) DEVICES with
+node classification on per-window device graphs (node_dataset.py).
+
+Topology-aware : GCN, GAT, GraphSAGE (2 graph layers, 64 hidden)
+Flow-only      : MLP (same depth, no graph), Random Forest, linear SVM, logistic regression
+Sanity check   : GAT trained on shuffled labels (must fall to chance)
+
+Splits (whole windows, never a device of the same window in train and test):
+  random   : windows assigned 60/20/20 at random            -> recurring, known attacks
+  temporal : train/val windows from the first 60% of time (val = random 25%),
+             test = last 20% of time                       -> later traffic, unseen attack types
+
+Each split is repeated over 4 seeds. Outputs results/node_classification.csv
+(metrics), results/node_per_class.csv (detection rate per attack class) and
+results/node_scores.csv.gz (attack probability of every test device, for the
+confidence-score analysis in confidence_scores.py).
+Usage: python node_classification.py [--tag NAME]   (--tag appends _NAME to the output files)
+"""
+
+import argparse
+import copy
+import os
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
+from sklearn.metrics import (accuracy_score, matthews_corrcoef, precision_recall_fscore_support,
+                             average_precision_score)
+from torch_geometric.nn import GCNConv, GATConv, SAGEConv
+
+DATA = os.path.join("data_raw", "nf-ton-iot-v3", "node_graphs.npz")
+TRAIN, VAL, TEST, UNUSED = 0, 1, 2, 3
+SEEDS = 4
+EPOCHS, PATIENCE = 300, 30
+
+
+class GNN(nn.Module):
+    def __init__(self, kind, f_in, hidden=64, dropout=0.3):
+        super().__init__()
+        self.kind, self.dropout = kind, dropout
+        if kind == "mlp":
+            self.l1, self.l2 = nn.Linear(f_in, hidden), nn.Linear(hidden, 2)
+        elif kind == "gat":
+            self.l1, self.l2 = GATConv(f_in, hidden // 4, heads=4), GATConv(hidden, 2, heads=1)
+        else:
+            layer = {"gcn": GCNConv, "sage": SAGEConv}[kind]
+            self.l1, self.l2 = layer(f_in, hidden), layer(hidden, 2)
+
+    def forward(self, x, ei):
+        if self.kind == "mlp":
+            return self.l2(F.dropout(F.relu(self.l1(x)), self.dropout, self.training))
+        h = F.elu(self.l1(x, ei)) if self.kind == "gat" else F.relu(self.l1(x, ei))
+        return self.l2(F.dropout(h, self.dropout, self.training), ei)
+
+
+def window_parts(n_win, offsets_flows, protocol, rng, test_start=0.8):
+    if protocol == "random":
+        return rng.choice([TRAIN, VAL, TEST], size=n_win, p=[0.6, 0.2, 0.2])
+    total = offsets_flows[-1]
+    parts = np.full(n_win, UNUSED)
+    for w in range(n_win):
+        start = offsets_flows[w]
+        if start < 0.6 * total:
+            parts[w] = VAL if rng.random() < 0.25 else TRAIN
+        elif start >= test_start * total:
+            parts[w] = TEST
+    return parts
+
+
+def train_gnn(kind, x, ei, y, tr, va, seed):
+    torch.manual_seed(seed)
+    m = GNN(kind, x.shape[1])
+    opt = torch.optim.Adam(m.parameters(), lr=0.005, weight_decay=5e-4)
+    cnt = torch.bincount(y[tr], minlength=2).float()
+    w = cnt.sum() / (2 * cnt.clamp(min=1))
+    best, state, wait = 1e9, None, 0
+    for _ in range(EPOCHS):
+        m.train()
+        opt.zero_grad()
+        F.cross_entropy(m(x, ei)[tr], y[tr], weight=w).backward()
+        opt.step()
+        m.eval()
+        with torch.no_grad():
+            vl = F.cross_entropy(m(x, ei)[va], y[va], weight=w).item()
+        if vl < best:
+            best, state, wait = vl, copy.deepcopy(m.state_dict()), 0
+        else:
+            wait += 1
+            if wait >= PATIENCE:
+                break
+    m.load_state_dict(state)
+    m.eval()
+    with torch.no_grad():
+        return torch.softmax(m(x, ei), 1)[:, 1].numpy(), m
+
+
+def metrics(yt, p):
+    pred = (p >= 0.5).astype(int)
+    pr, rc, f1, _ = precision_recall_fscore_support(yt, pred, average="binary", zero_division=0)
+    return {"accuracy": accuracy_score(yt, pred), "precision": pr, "recall": rc, "f1": f1,
+            "mcc": matthews_corrcoef(yt, pred), "pr_auc": average_precision_score(yt, p),
+            "fpr": float(pred[yt == 0].mean())}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", default="", help="suffix for the output files")
+    ap.add_argument("--protocols", nargs="+", default=["random", "temporal"])
+    ap.add_argument("--test-start", type=float, default=0.8,
+                    help="temporal: test windows start at this share of the traffic (0.6 = no unused gap)")
+    ap.add_argument("--unseen-only", action="store_true",
+                    help="temporal: score only normal devices and devices sending attack types absent from training")
+    args = ap.parse_args()
+    tag = args.tag
+    sfx = f"_{tag}" if tag else ""
+    d = np.load(DATA)
+    X_raw, y_np, win, atk = d["X"], d["y"].astype(np.int64), d["window"], d["attack"]
+    names = [str(a) for a in d["attack_names"]]
+    n_win = len(d["t_start"])
+    flows_per_window = np.full(n_win, 50_000)
+    flow_offsets = np.concatenate([[0], np.cumsum(flows_per_window)])
+    ei = torch.tensor(np.stack([np.concatenate([d["edge_src"], d["edge_dst"]]),
+                                np.concatenate([d["edge_dst"], d["edge_src"]])]), dtype=torch.long)
+    y = torch.from_numpy(y_np)
+    rows, cls_rows, score_rows = [], [], []
+    for protocol in args.protocols:
+        for seed in range(SEEDS):
+            parts = window_parts(n_win, flow_offsets, protocol, np.random.default_rng(seed), args.test_start)[win]
+            tr, va, te = parts == TRAIN, parts == VAL, parts == TEST
+            if args.unseen_only and protocol == "temporal":
+                # attack-sending devices of a type seen in training are not scored (they stay in the graph)
+                known = np.isin(atk, list(set(atk[tr & (y_np == 1)].tolist())))
+                te = te & ~((y_np == 1) & known)
+            mu, sd = X_raw[tr].mean(0), X_raw[tr].std(0) + 1e-6
+            Xn = ((X_raw - mu) / sd).astype(np.float32)
+            x = torch.from_numpy(Xn)
+            trt, vat = torch.from_numpy(tr), torch.from_numpy(va)
+            preds = {}
+            for name, kind in (("GCN", "gcn"), ("GAT", "gat"), ("GraphSAGE", "sage"), ("MLP", "mlp")):
+                preds[name], _ = train_gnn(kind, x, ei, y, trt, vat, seed)
+            idx = np.flatnonzero(tr)
+            preds["Random Forest"] = RandomForestClassifier(200, class_weight="balanced", n_jobs=-1,
+                                                            random_state=seed).fit(Xn[idx], y_np[idx]).predict_proba(Xn)[:, 1]
+            svm = LinearSVC(class_weight="balanced", dual=False, max_iter=5000, random_state=seed).fit(Xn[idx], y_np[idx])
+            preds["SVM (linear)"] = 1 / (1 + np.exp(-svm.decision_function(Xn)))
+            preds["Logistic Regression"] = LogisticRegression(class_weight="balanced", max_iter=3000,
+                                                              random_state=seed).fit(Xn[idx], y_np[idx]).predict_proba(Xn)[:, 1]
+            if seed == 0:
+                fake = y.clone()
+                fake[trt] = y[trt][torch.randperm(int(tr.sum()), generator=torch.Generator().manual_seed(0))]
+                fake[vat] = y[vat][torch.randperm(int(va.sum()), generator=torch.Generator().manual_seed(1))]
+                preds["GAT (shuffled labels)"], _ = train_gnn("gat", x, ei, fake, trt, vat, seed)
+            seen = set(atk[tr & (y_np == 1)].tolist())
+            for name, p in preds.items():
+                rows.append({"protocol": protocol, "seed": seed, "model": name, **metrics(y_np[te], p[te])})
+                score_rows.append(pd.DataFrame({"protocol": protocol, "seed": seed, "model": name,
+                                                "y": y_np[te], "attack": np.array(names)[atk[te]],
+                                                "p_attack": p[te].astype(np.float32)}))
+                for c in np.unique(atk[te & (y_np == 1)]):
+                    sel = te & (atk == c)
+                    cls_rows.append({"protocol": protocol, "seed": seed, "model": name, "class": names[c],
+                                     "devices": int(sel.sum()), "unseen": c not in seen,
+                                     "detection_rate": float((p[sel] >= 0.5).mean())})
+            print(f"  {protocol} seed {seed}: test devices {te.sum():,} ({y_np[te].mean():.1%} attack-sending)", flush=True)
+
+    res, cls = pd.DataFrame(rows), pd.DataFrame(cls_rows)
+    os.makedirs("results", exist_ok=True)
+    res.to_csv(f"results/node_classification{sfx}.csv", index=False)
+    cls.to_csv(f"results/node_per_class{sfx}.csv", index=False)
+    pd.concat(score_rows).to_csv(f"results/node_scores{sfx}.csv.gz", index=False)
+    order = ["GCN", "GAT", "GraphSAGE", "MLP", "Random Forest", "SVM (linear)", "Logistic Regression", "GAT (shuffled labels)"]
+    for protocol in ("random", "temporal"):
+        g = res[res.protocol == protocol].groupby("model")[["accuracy", "f1", "mcc", "pr_auc", "fpr"]].agg(["mean", "std"])
+        print(f"\n=== DEVICE CLASSIFICATION, {protocol} split (mean +/- std over seeds) ===")
+        print(g.reindex(order).round(3).to_string())
+        c = cls[cls.protocol == protocol].pivot_table(index="class", columns="model", values="detection_rate")
+        print((c.reindex(columns=order[:-1]) * 100).round(0).to_string())
+    print(f"Saved: results/node_classification{sfx}.csv, results/node_per_class{sfx}.csv, results/node_scores{sfx}.csv.gz")
+
+
+if __name__ == "__main__":
+    main()

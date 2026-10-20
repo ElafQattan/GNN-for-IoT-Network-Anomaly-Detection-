@@ -1,0 +1,146 @@
+protocol,seed,model,class,devices,unseen,detection_rate
+temporal,0,GCN,Backdoor,31,True,0.12903225806451613
+temporal,0,GCN,mitm,33,True,0.030303030303030304
+temporal,0,GCN,password,78,True,0.5128205128205128
+temporal,0,GCN,ransomware,3,True,0.0
+temporal,0,GCN,xss,131,True,1.0
+temporal,0,GAT,Backdoor,31,True,0.25806451612903225
+temporal,0,GAT,mitm,33,True,0.15151515151515152
+temporal,0,GAT,password,78,True,0.5512820512820513
+temporal,0,GAT,ransomware,3,True,0.0
+temporal,0,GAT,xss,131,True,0.9923664122137404
+temporal,0,GraphSAGE,Backdoor,31,True,0.16129032258064516
+temporal,0,GraphSAGE,mitm,33,True,0.24242424242424243
+temporal,0,GraphSAGE,password,78,True,0.48717948717948717
+temporal,0,GraphSAGE,ransomware,3,True,1.0
+temporal,0,GraphSAGE,xss,131,True,1.0
+temporal,0,MLP,Backdoor,31,True,0.12903225806451613
+temporal,0,MLP,mitm,33,True,0.09090909090909091
+temporal,0,MLP,password,78,True,0.5
+temporal,0,MLP,ransomware,3,True,1.0
+temporal,0,MLP,xss,131,True,1.0
+temporal,0,Random Forest,Backdoor,31,True,0.0
+temporal,0,Random Forest,mitm,33,True,0.0
+temporal,0,Random Forest,password,78,True,0.0641025641025641
+temporal,0,Random Forest,ransomware,3,True,0.0
+temporal,0,Random Forest,xss,131,True,0.061068702290076333
+temporal,0,SVM (linear),Backdoor,31,True,0.0967741935483871
+temporal,0,SVM (linear),mitm,33,True,0.2727272727272727
+temporal,0,SVM (linear),password,78,True,0.5
+temporal,0,SVM (linear),ransomware,3,True,1.0
+temporal,0,SVM (linear),xss,131,True,0.8473282442748091
+temporal,0,Logistic Regression,Backdoor,31,True,0.12903225806451613
+temporal,0,Logistic Regression,mitm,33,True,0.36363636363636365
+temporal,0,Logistic Regression,password,78,True,0.5384615384615384
+temporal,0,Logistic Regression,ransomware,3,True,1.0
+temporal,0,Logistic Regression,xss,131,True,0.9694656488549618
+temporal,0,GAT (shuffled labels),Backdoor,31,True,0.967741935483871
+temporal,0,GAT (shuffled labels),mitm,33,True,0.45454545454545453
+temporal,0,GAT (shuffled labels),password,78,True,0.7435897435897436
+temporal,0,GAT (shuffled labels),ransomware,3,True,0.6666666666666666
+temporal,0,GAT (shuffled labels),xss,131,True,0.9847328244274809
+temporal,1,GCN,Backdoor,31,True,0.06451612903225806
+temporal,1,GCN,mitm,33,True,0.15151515151515152
+temporal,1,GCN,password,78,True,0.07692307692307693
+temporal,1,GCN,ransomware,3,True,0.0
+temporal,1,GCN,xss,131,True,1.0
+temporal,1,GAT,Backdoor,31,True,0.22580645161290322
+temporal,1,GAT,mitm,33,True,0.15151515151515152
+temporal,1,GAT,password,78,True,0.1794871794871795
+temporal,1,GAT,ransomware,3,True,0.6666666666666666
+temporal,1,GAT,xss,131,True,0.9923664122137404
+temporal,1,GraphSAGE,Backdoor,31,True,0.22580645161290322
+temporal,1,GraphSAGE,mitm,33,True,0.0
+temporal,1,GraphSAGE,password,78,True,0.8974358974358975
+temporal,1,GraphSAGE,ransomware,3,True,0.3333333333333333
+temporal,1,GraphSAGE,xss,131,True,0.9923664122137404
+temporal,1,MLP,Backdoor,31,True,0.3870967741935484
+temporal,1,MLP,mitm,33,True,0.09090909090909091
+temporal,1,MLP,password,78,True,0.9487179487179487
+temporal,1,MLP,ransomware,3,True,1.0
+temporal,1,MLP,xss,131,True,1.0
+temporal,1,Random Forest,Backdoor,31,True,0.0
+temporal,1,Random Forest,mitm,33,True,0.0
+temporal,1,Random Forest,password,78,True,0.0641025641025641
+temporal,1,Random Forest,ransomware,3,True,0.0
+temporal,1,Random Forest,xss,131,True,0.04580152671755725
+temporal,1,SVM (linear),Backdoor,31,True,0.0967741935483871
+temporal,1,SVM (linear),mitm,33,True,0.5151515151515151
+temporal,1,SVM (linear),password,78,True,0.717948717948718
+temporal,1,SVM (linear),ransomware,3,True,0.3333333333333333
+temporal,1,SVM (linear),xss,131,True,0.8702290076335878
+temporal,1,Logistic Regression,Backdoor,31,True,0.12903225806451613
+temporal,1,Logistic Regression,mitm,33,True,0.36363636363636365
+temporal,1,Logistic Regression,password,78,True,0.717948717948718
+temporal,1,Logistic Regression,ransomware,3,True,0.6666666666666666
+temporal,1,Logistic Regression,xss,131,True,0.9923664122137404
+temporal,2,GCN,Backdoor,31,True,0.22580645161290322
+temporal,2,GCN,mitm,33,True,0.030303030303030304
+temporal,2,GCN,password,78,True,0.5641025641025641
+temporal,2,GCN,ransomware,3,True,0.6666666666666666
+temporal,2,GCN,xss,131,True,1.0
+temporal,2,GAT,Backdoor,31,True,0.3225806451612903
+temporal,2,GAT,mitm,33,True,0.06060606060606061
+temporal,2,GAT,password,78,True,0.7051282051282052
+temporal,2,GAT,ransomware,3,True,0.0
+temporal,2,GAT,xss,131,True,1.0
+temporal,2,GraphSAGE,Backdoor,31,True,0.0967741935483871
+temporal,2,GraphSAGE,mitm,33,True,0.30303030303030304
+temporal,2,GraphSAGE,password,78,True,0.5
+temporal,2,GraphSAGE,ransomware,3,True,1.0
+temporal,2,GraphSAGE,xss,131,True,1.0
+temporal,2,MLP,Backdoor,31,True,0.16129032258064516
+temporal,2,MLP,mitm,33,True,0.09090909090909091
+temporal,2,MLP,password,78,True,0.41025641025641024
+temporal,2,MLP,ransomware,3,True,1.0
+temporal,2,MLP,xss,131,True,1.0
+temporal,2,Random Forest,Backdoor,31,True,0.0
+temporal,2,Random Forest,mitm,33,True,0.0
+temporal,2,Random Forest,password,78,True,0.0641025641025641
+temporal,2,Random Forest,ransomware,3,True,0.0
+temporal,2,Random Forest,xss,131,True,0.7099236641221374
+temporal,2,SVM (linear),Backdoor,31,True,0.0967741935483871
+temporal,2,SVM (linear),mitm,33,True,0.3333333333333333
+temporal,2,SVM (linear),password,78,True,0.5641025641025641
+temporal,2,SVM (linear),ransomware,3,True,1.0
+temporal,2,SVM (linear),xss,131,True,0.9923664122137404
+temporal,2,Logistic Regression,Backdoor,31,True,0.12903225806451613
+temporal,2,Logistic Regression,mitm,33,True,0.36363636363636365
+temporal,2,Logistic Regression,password,78,True,0.3974358974358974
+temporal,2,Logistic Regression,ransomware,3,True,1.0
+temporal,2,Logistic Regression,xss,131,True,1.0
+temporal,3,GCN,Backdoor,31,True,0.16129032258064516
+temporal,3,GCN,mitm,33,True,0.24242424242424243
+temporal,3,GCN,password,78,True,0.41025641025641024
+temporal,3,GCN,ransomware,3,True,0.6666666666666666
+temporal,3,GCN,xss,131,True,1.0
+temporal,3,GAT,Backdoor,31,True,0.12903225806451613
+temporal,3,GAT,mitm,33,True,0.21212121212121213
+temporal,3,GAT,password,78,True,0.5384615384615384
+temporal,3,GAT,ransomware,3,True,0.0
+temporal,3,GAT,xss,131,True,1.0
+temporal,3,GraphSAGE,Backdoor,31,True,0.3870967741935484
+temporal,3,GraphSAGE,mitm,33,True,0.06060606060606061
+temporal,3,GraphSAGE,password,78,True,0.5897435897435898
+temporal,3,GraphSAGE,ransomware,3,True,1.0
+temporal,3,GraphSAGE,xss,131,True,0.9923664122137404
+temporal,3,MLP,Backdoor,31,True,0.3870967741935484
+temporal,3,MLP,mitm,33,True,0.12121212121212122
+temporal,3,MLP,password,78,True,0.6153846153846154
+temporal,3,MLP,ransomware,3,True,1.0
+temporal,3,MLP,xss,131,True,1.0
+temporal,3,Random Forest,Backdoor,31,True,0.0
+temporal,3,Random Forest,mitm,33,True,0.0
+temporal,3,Random Forest,password,78,True,0.0641025641025641
+temporal,3,Random Forest,ransomware,3,True,0.0
+temporal,3,Random Forest,xss,131,True,0.45038167938931295
+temporal,3,SVM (linear),Backdoor,31,True,0.12903225806451613
+temporal,3,SVM (linear),mitm,33,True,0.30303030303030304
+temporal,3,SVM (linear),password,78,True,0.6666666666666666
+temporal,3,SVM (linear),ransomware,3,True,1.0
+temporal,3,SVM (linear),xss,131,True,0.9770992366412213
+temporal,3,Logistic Regression,Backdoor,31,True,0.12903225806451613
+temporal,3,Logistic Regression,mitm,33,True,0.24242424242424243
+temporal,3,Logistic Regression,password,78,True,0.6923076923076923
+temporal,3,Logistic Regression,ransomware,3,True,1.0
+temporal,3,Logistic Regression,xss,131,True,1.0
