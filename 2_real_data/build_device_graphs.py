@@ -1,25 +1,3 @@
-"""
-build_device_graphs.py  -  Step 2d: build one device graph per window of 50,000 flows
-Builds the DEVICE-level (node classification) dataset from NF-ToN-IoT-v3, so
-the course task "detect anomalous devices" runs on real traffic.
-
-For each window of 50,000 consecutive flows (about 16 minutes):
-  nodes    : the IP addresses (devices) that appear in the window
-  edges    : an undirected link between two devices if they exchanged any flow
-  features : per device, from the 44 flow features (TTL removed, log1p):
-               mean of the flows it SENDS     (44)
-               mean of the flows it RECEIVES  (44)
-               log1p counts: flows sent, flows received, distinct destinations,
-               distinct sources                (4)       -> 92 features
-             Devices with no sent (or received) flows get zeros for that part.
-  label    : 1 if the device sent at least one attack flow in the window
-             (an attack-source / compromised device), else 0.
-IP addresses are only used to build the graph, never as features.
-
-Output: data_raw/nf-ton-iot-v3/node_graphs.npz (concatenated nodes with per-window offsets).
-Usage:  python build_device_graphs.py
-"""
-
 import os
 import sys
 import numpy as np
