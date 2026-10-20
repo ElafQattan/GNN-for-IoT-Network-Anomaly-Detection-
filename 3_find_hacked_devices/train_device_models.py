@@ -1,30 +1,3 @@
-"""
-train_device_models.py  -  Step 3: find the hacked devices (node classification) on real traffic
-
-What it does
-  Trains 7 models on the device graphs of 2_real_data/build_device_graphs.py and tests them:
-    GNNs      : GCN, GAT, GraphSAGE   (class GNN below)
-    baselines : MLP (same network without the graph), Random Forest, linear SVM, logistic regression
-    check     : GAT trained on shuffled labels (must fall to chance)
-
-  Two tests (function window_parts):
-    --protocols random   : windows split 60/20/20 at random    -> attacks the model has seen
-    --protocols temporal : train on the first 60% of the time,
-                           test on the end (--test-start 0.6)  -> zero-day attacks (--unseen-only)
-  Every test is repeated with 4 random seeds.
-
-Where to find
-  message passing      : class GNN (GCNConv / GATConv / SAGEConv layers)
-  class weights        : train_gnn, "w = ..."
-  overfitting          : train_gnn (weight decay = L2) + GNN.forward (dropout) + train_gnn (early stopping)
-  MCC, false alarms    : function metrics
-
-Output
-  results/node_classification_<tag>.csv  (scores), node_per_class_<tag>.csv, node_scores_<tag>.csv.gz
-
-Run:  python 3_find_hacked_devices/train_device_models.py --protocols temporal --test-start 0.6 --unseen-only --tag zd60
-"""
-
 import argparse
 import copy
 import os
@@ -47,7 +20,6 @@ EPOCHS, PATIENCE = 300, 30
 
 
 class GNN(nn.Module):
-    """One class for all device models. kind = "gcn", "gat", "sage" (GraphSAGE) or "mlp" (no graph)."""
     def __init__(self, kind, f_in, hidden=64, dropout=0.3):
         super().__init__()
         self.kind, self.dropout = kind, dropout
@@ -68,7 +40,6 @@ class GNN(nn.Module):
 
 
 def window_parts(n_win, offsets_flows, protocol, rng, test_start=0.8):
-    """Decide for every window whether it is TRAIN, VAL (validation), TEST or UNUSED."""
     if protocol == "random":
         return rng.choice([TRAIN, VAL, TEST], size=n_win, p=[0.6, 0.2, 0.2])
     total = offsets_flows[-1]
@@ -83,7 +54,6 @@ def window_parts(n_win, offsets_flows, protocol, rng, test_start=0.8):
 
 
 def train_gnn(kind, x, ei, y, tr, va, seed):
-    """Train one model with Adam and early stopping. Returns p(attack) for every device and the model."""
     torch.manual_seed(seed)
     m = GNN(kind, x.shape[1])
     # Adam optimiser; weight_decay = L2 regularisation (against overfitting)
