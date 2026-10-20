@@ -1,22 +1,3 @@
-"""
-gateway_simulation.py  -  Step 5c: run the 40 KB model on a simulated one-core gateway
-Project 6 deliverable: "Edge deployment demonstration on simulated network".
-
-Simulates a smart-city gateway with ONE CPU core that receives the real
-NF-ToN-IoT-v3 traffic of the test period in time order, window by window
-(50,000 flows each), and runs the compressed GNN detector on it:
-
-  model : E-GNN (GraphSAGE) pruned 70% + INT8 weights (best size/quality
-          trade-off in compress_models.py), trained here on the training period
-  check : for every window, processing time vs. the real time that window of
-          traffic took to arrive. Real-time factor = arrival time / processing
-          time; above 1 means the gateway keeps up with the network.
-  peak  : the busiest second in the whole dataset vs. the gateway's flows/s.
-
-Outputs: results/edge_demo.csv (per window) and a printed summary.
-Usage:   python gateway_simulation.py [--epochs 10]
-"""
-
 import sys
 import argparse
 import copy
