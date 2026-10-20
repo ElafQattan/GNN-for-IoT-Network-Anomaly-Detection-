@@ -1,30 +1,3 @@
-"""
-train_connection_models.py  -  Step 4: classify every single connection (edge classification)
-
-What it does
-  Every flow (connection) is an edge between two devices. Each model decides: is this flow normal or an attack?
-    GNNs      : E-GNN = GraphSAGE (class EdgeGNN), and the same model with GCN or GAT layers
-    baselines : MLP (same network, no graph), Random Forest, Random Forest + graph features,
-                linear SVM, logistic regression
-  The traffic is cut into windows of 50,000 flows; each window is one graph.
-
-  Tests (function assign_parts):
-    --protocols random        : flows split 60/20/20 at random  -> attacks the model has seen
-    --protocols temporal      : train on the first 60% of the time, test on the end
-                                (--test-start 0.6 --unseen-only) -> zero-day attacks
-
-Where to find
-  message passing   : class EdgeGNN (device summary = mean of its flows, then 2 GNN layers)
-  class weights     : train_neural, "weights = ..."
-  overfitting       : train_neural (weight decay = L2, early stopping) + EdgeGNN (dropout)
-  MCC               : compute_metrics
-
-Output
-  results/nf_ton_iot_v3_results_<tag>.csv (scores per model and seed), nf_ton_iot_v3_per_class_<tag>.csv
-
-Run:  python 4_classify_connections/train_connection_models.py --protocols temporal --val-mode train_windows           --test-start 0.6 --unseen-only --epochs 30 --patience 5 --drop-features MIN_TTL MAX_TTL --tag zd60
-"""
-
 import sys
 import argparse
 import copy
