@@ -1,24 +1,3 @@
-"""
-check_data.py  -  Step 2b: check the data quality (missing values, repeated flows)
-Data-quality audit of NF-ToN-IoT-v3 before trusting any zero-day result.
-
-  RAW CSV (what prepare_dataset.py silently fixes):
-    - missing / non-numeric values per feature (prepare fills them with 0)
-    - negative and infinite values (normalize() clips negatives to 0)
-    - Label vs Attack consistency (Label must be 0 exactly when Attack is Benign)
-  CACHE (what the models see, TTL dropped as in the main experiments):
-    - constant features
-    - exact duplicate flows (identical model features) and label conflicts
-      (identical features, different labels)
-    - TRAIN->TEST overlap: share of test flows whose exact feature vector also
-      occurs in training, per split protocol and per attack class. For a
-      zero-day claim this must be ~0 for the held-out attack; for the random
-      split it shows how much "memorisation" inflates the score.
-
-Usage:
-  python check_data.py <NF-ToN-IoT-v3.csv | official .zip> [--cache path.npz]
-"""
-
 import os
 import sys
 import argparse
