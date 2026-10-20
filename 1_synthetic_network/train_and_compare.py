@@ -1,19 +1,3 @@
-"""
-train_and_compare.py  -  Step 1b: GCN and GAT against Random Forest and SVM on the synthetic network
-
-What it does
-  - 5-fold cross-validation, repeated 5 times (= 25 train/test rounds), because there are only 15
-    compromised devices and one split would be too noisy
-  - check 1, "no edges": the same GCN/GAT with every link removed. If the score drops,
-    the links are what helps
-  - check 2, "shuffled labels": GAT trained on random labels must fall to MCC ~ 0 (no hidden bug)
-
-Output
-  results/synthetic_results.csv (one row per round and model) and a summary table in the terminal
-
-Run (after build_network.py):  python 1_synthetic_network/train_and_compare.py
-"""
-
 import os
 import numpy as np
 import pandas as pd
