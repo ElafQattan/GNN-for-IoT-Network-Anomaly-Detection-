@@ -1,27 +1,3 @@
-"""
-prepare_dataset.py  -  Step 2a: read the raw dataset and save it in a compact file
-Reads the raw NF-ToN-IoT-v3 CSV (~27.5M flows) in chunks and saves a compact,
-time-sorted cache that train_connection_models.py loads in seconds:
-
-  X        : (num_flows, num_features) float32 flow features
-  y        : (num_flows,) 0 = benign, 1 = attack
-  attack   : (num_flows,) attack-class index into `attack_names`
-  src, dst : (num_flows,) IPv4 addresses as uint32 (graph nodes)
-  sport, dport : (num_flows,) L4 ports as uint16 (graph structure only)
-  t        : (num_flows,) FLOW_START_MILLISECONDS (rows are sorted by it)
-
-LEAKAGE CONTROL: addresses, ports and timestamps are NOT model features.
-IPs and ports are only used to build the graph; the timestamp only orders the flows.
-In NetFlow datasets these identifiers let a model memorize the testbed
-(e.g. "attacker = 192.168.1.30") instead of learning attack behaviour.
-
-Usage:
-  python prepare_dataset.py <NF-ToN-IoT-v3.csv | .zip> [output.npz] [--fraction 0.2]
-
-  --fraction  keep a uniform random fraction of flows (time order is kept).
-              Default 1.0 (all flows, needs ~10 GB RAM while loading).
-"""
-
 import argparse
 import os
 import zipfile
