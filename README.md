@@ -1,8 +1,8 @@
-# GNN for IoT Network Anomaly Detection: Zero-Day Attacks
+# GNN for IoT Network Anomaly Detection
 
-Code and results for our ICAISC 2027 paper *"Graph Neural Networks for Zero-Day Attack Detection in IoT Networks"*.
+Course project and code of our ICAISC 2027 paper *"Graph Neural Networks for Zero-Day Attack Detection in IoT Networks"*.
 
-We train graph neural networks (GCN, GAT, GraphSAGE) on the first 60% of a real IoT traffic capture and test them on the last 40%, which contains attack types the models never saw. We compare them with four classical models (MLP, Random Forest, linear SVM, logistic regression) and then compress the best GNN for an IoT gateway.
+When an IoT device is hacked, it starts talking to devices it normally ignores. A **graph neural network (GNN)** can see this, because it looks at each device together with its neighbours. We built GNN detectors step by step: first on a small synthetic network (the course task), then on 27.5 million real network flows with attacks the models had never seen (**zero-day attacks**), and finally as a small model for an IoT gateway.
 
 <p align="center"><img src="figures/fig_overview.png" width="460"></p>
 
@@ -10,148 +10,164 @@ We train graph neural networks (GCN, GAT, GraphSAGE) on the first 60% of a real 
 
 | | Best GNN | Random Forest |
 |---|---|---|
-| Compromised devices found (zero-day) | GraphSAGE: 70% | 17% |
-| Attack connections found (zero-day) | GCN: 90.6% | 79.3% |
+| Synthetic network: accuracy | GAT: 94.8% | 83.0% |
+| Real traffic: hacked devices found (zero-day) | GraphSAGE: 70% | 17% |
+| Real traffic: attack connections found (zero-day) | GCN: 90.6% | 79.3% |
 | Model size after compression | GraphSAGE: 40 KB | 85.2 MB |
 
-The Random Forest is the best model on attack types it has seen before. On new attack types, the GNNs find many more of them.
-
-## Quick demo (no dataset needed)
+## Try it (no dataset needed)
 
 ```bash
 pip install -r requirements.txt
-python src/demo_graphsage.py
+python 5_edge_deployment/demo.py
 ```
 ```
 Window 502: 724 devices, 5 sending zero-day attacks
-GraphSAGE, 8-bit weights, 10.1 ms on one CPU
-
   zero-day attackers found : 5 of 5
   false alarms             : 2 of 719 normal devices
 ```
-The demo runs our compressed GraphSAGE on one real 16-minute window from the test period ([`examples/sample_window.npz`](examples/)).
+
+---
+
+## How the repository is organised
+
+One folder per step, numbered in the order we did the work. Every folder has its own short README.
+
+```
+1_synthetic_network/     Step 1  the course task: a 100-device network we built ourselves
+2_real_data/             Step 2  the real dataset: checks and building the graphs
+3_find_hacked_devices/   Step 3  GNNs that find hacked devices (node classification)
+4_classify_connections/  Step 4  GNNs that classify every connection (edge classification)
+5_edge_deployment/       Step 5  pruning, 8-bit, TensorFlow Lite, gateway simulation, demo
+6_results/               Step 6  collects the results and draws the figures
+7_neo4j/                 Step 7  one real window as a Neo4j graph
+
+results/    every result file (and training logs in results/logs/)
+figures/    every figure
+models/     the trained small models
+examples/   one real test window for the demo
+data/       how to get the dataset (data/synthetic/ holds the synthetic network)
+scripts/    run_all.ps1 / run_all.sh: all steps in order
+```
+
+## Where to find each idea in the code
+
+| Idea | File | Where |
+|---|---|---|
+| Building the synthetic network | `1_synthetic_network/build_network.py` | the whole file |
+| GCN and GAT (synthetic) | `1_synthetic_network/models.py` | `class GCN`, `class GAT` |
+| Cross-validation | `1_synthetic_network/train_and_compare.py` | `RepeatedStratifiedKFold` |
+| Building a graph from real traffic | `2_real_data/build_device_graphs.py` | the loop over windows in `main` |
+| Removing the TTL shortcut | `2_real_data/check_ttl.py` | the whole file |
+| GCN, GAT, GraphSAGE (message passing) | `3_find_hacked_devices/train_device_models.py` | `class GNN` |
+| Zero-day split (train on the past, test on the future) | `3_find_hacked_devices/train_device_models.py` | `window_parts` |
+| Class weights (attacks are rare) | `3_find_hacked_devices/train_device_models.py` | `train_gnn` |
+| **Overfitting:** L2 weight decay, dropout, early stopping | `3_find_hacked_devices/train_device_models.py` | `train_gnn` and `GNN.forward` (comments mark each one) |
+| Training curves (epochs) | `3_find_hacked_devices/training_curves.py` | the whole file |
+| MCC and false alarms | `3_find_hacked_devices/train_device_models.py` | `metrics` |
+| Connection model (E-GraphSAGE) | `4_classify_connections/train_connection_models.py` | `class EdgeGNN`, `train_neural` |
+| Pruning | `5_edge_deployment/compress_models.py` | `prune_model` |
+| 8-bit quantization | `5_edge_deployment/compression.py` | `quantize_int8` |
+| TensorFlow Lite | `5_edge_deployment/convert_to_tflite.py` | the whole file |
+| Gateway simulation | `5_edge_deployment/gateway_simulation.py` | the loop over test windows |
+| Confidence intervals | `6_results/confidence.py` | the whole file |
+| Neo4j | `7_neo4j/export_to_neo4j.py`, `7_neo4j/import.cypher` | |
 
 ---
 
 ## Running the project step by step
 
-All results of our runs are already saved in [`results/`](results/) (training logs in [`results/logs/`](results/logs/)), so you can check any step without running it. To run everything at once: [`scripts/run_all.ps1`](scripts/run_all.ps1) (Windows) or [`scripts/run_all.sh`](scripts/run_all.sh) (Linux/macOS). The step numbers below match those scripts.
-
-**Setup.** Python 3.10, CPU only. Run every command from the repository root.
+**Setup:** Python 3.10, CPU only. Run every command from the repository root.
 ```bash
 pip install -r requirements.txt           # PyTorch, PyTorch Geometric, scikit-learn, ...
-pip install -r requirements-tflite.txt    # only for step 8, in a separate environment
+pip install -r requirements-tflite.txt    # only for TensorFlow Lite, in a separate environment
 ```
+All our results are already in [`results/`](results/), so you can check any step without running it. [`scripts/run_all.ps1`](scripts/run_all.ps1) (Windows) and [`scripts/run_all.sh`](scripts/run_all.sh) run everything in order.
 
-### Step 1. Prepare the dataset
-
-We use NF-ToN-IoT-v3 (download instructions: [`data/README.md`](data/README.md)).
-```bash
-python src/prepare_nf_ton_iot.py path/to/NF-ToN-IoT-v3.zip
-```
-```
-Saved 27,520,260 flows x 46 features -> data_raw/nf-ton-iot-v3/nf_ton_iot_v3_cache.npz
-Unique IPs: 19,555
-Time span : 144.6 hours
-```
-39% of the flows are attacks, spread over nine attack types.
-
-### Step 2. Check the data
+### Step 1 - The synthetic network ([`1_synthetic_network/`](1_synthetic_network/))
 
 ```bash
-python src/audit_data.py path/to/NF-ToN-IoT-v3.zip
-python src/ttl_shortcut.py
+python 1_synthetic_network/build_network.py
+python 1_synthetic_network/train_and_compare.py
+python 1_synthetic_network/synthetic_figures.py
+```
+100 devices, 200 links, 15 hacked devices that are linked more to each other. Their own features look almost normal, so the clue is in the links.
+
+<p align="center"><img src="figures/synthetic_network.png" width="420"></p>
+
+| Model | Accuracy | MCC |
+|---|---|---|
+| GAT | 94.8% | 0.829 |
+| GCN | 93.6% | 0.759 |
+| Random Forest | 83.0% | 0.030 |
+| SVM | 71.8% | 0.162 |
+| GAT without the links | 71.2% | 0.231 |
+
+The GNNs pass the 90% target. Without the links, GAT falls to 71.2%: the links are what helps.
+
+<p align="center"><img src="figures/synthetic_curves.png" width="700"></p>
+
+After about 60 epochs the validation loss of GAT goes up while the training loss keeps falling: a sign of overfitting. This is why we added early stopping in step 3.
+
+### Step 2 - The real data ([`2_real_data/`](2_real_data/))
+
+```bash
+python 2_real_data/prepare_dataset.py path/to/NF-ToN-IoT-v3.zip
+python 2_real_data/check_data.py path/to/NF-ToN-IoT-v3.zip
+python 2_real_data/check_ttl.py
+python 2_real_data/build_device_graphs.py
 ```
 ```
-missing     : 0 values in 0 features
+Saved 27,520,260 flows x 46 features
 unique feature vectors: 4,046,898 of 27,520,260 (85.3% of rows are repeats of an earlier row)
-[random split, seed 0] test flows whose exact features also occur in TRAIN: 85.9%
-
 random    TTL-only depth-3 tree: MCC = 0.674
-```
-What we learned:
-- The data has no missing or broken values.
-- 85% of the flows are repeats. With a random split, most test flows also appear in training, so random-split scores look better than they really are. This is why we test on a later time period.
-- The TTL field alone gives MCC 0.674, because it identifies the attackers' machines rather than the attack. We remove TTL from all models.
-
-Full output: [`results/data_audit.txt`](results/data_audit.txt), [`results/ttl_shortcut.txt`](results/ttl_shortcut.txt).
-
-### Step 3. Build the device graphs
-
-```bash
-python src/node_dataset.py
-```
-```
 node_graphs.npz: 59,951 devices in 551 windows, 92 features, 2.94% attack-sending, 74,999 links
 ```
-The traffic is cut into 551 windows of 50,000 flows (about 16 minutes each). In every window, each IP address is a node and two nodes are linked if they exchanged traffic. A node is labelled "attacker" if it sent attack traffic in that window. Below is one real window:
+- 85% of the flows are repeats, so a random split makes results look too good. We therefore test on later traffic.
+- The TTL field alone gives MCC 0.674 because it recognises the attackers' computers, so we removed it.
+- The traffic is cut into windows of 50,000 flows (about 16 minutes); each window is one graph.
 
-<p align="center"><img src="figures/fig_graph.png" width="460"></p>
+<p align="center"><img src="figures/fig_graph.png" width="420"></p>
 
-### Step 4. Find the attacking devices (node classification)
-
-```bash
-python src/node_classification.py --protocols random --tag known                                 # known attacks
-python src/node_classification.py --protocols temporal --test-start 0.6 --unseen-only --tag zd60  # zero-day
-```
-For the zero-day test, the models train on the first 60% of the windows and are tested on the last 40%. Attack types already seen in training are not scored, so only new attack types count.
-
-<p align="center"><img src="figures/fig_timeline.png" width="460"></p>
-
-Output of the zero-day run (4 seeds; other columns removed here; `fpr` = false alarm rate):
-```
-=== DEVICE CLASSIFICATION, temporal split (mean +/- std over seeds) ===
-                      accuracy          mcc           fpr
-                          mean      mean    std     mean
-GCN                      0.937     0.261  0.024    0.058
-GAT                      0.925     0.269  0.093    0.072
-GraphSAGE                0.972     0.441  0.052    0.024
-MLP                      0.977     0.478  0.027    0.019
-Random Forest            0.989     0.372  0.196    0.000
-SVM (linear)             0.970     0.412  0.039    0.026
-Logistic Regression      0.971     0.427  0.035    0.026
-```
-The Random Forest has the highest accuracy but finds only 17% of the attackers, because only 1.4% of the test devices are attacking. We therefore compare models by MCC, which is high only when a model finds the attackers and also raises few false alarms.
-
-<p align="center"><img src="figures/fig_confusion.png" width="460"></p>
-
-Full log: [`results/logs/log_node_zd60.txt`](results/logs/log_node_zd60.txt).
-
-### Step 5. Training curves
+### Step 3 - Finding the hacked devices ([`3_find_hacked_devices/`](3_find_hacked_devices/))
 
 ```bash
-python src/training_curves.py      # about 3 minutes
+python 3_find_hacked_devices/train_device_models.py --protocols random --tag known
+python 3_find_hacked_devices/train_device_models.py --protocols temporal --test-start 0.6 --unseen-only --tag zd60
+python 3_find_hacked_devices/training_curves.py
 ```
-This retrains the device models for 300 epochs and records the loss and MCC after every epoch. The dot shows the epoch that early stopping keeps.
+**Zero-day test:** train on the first 60% of the traffic, test on the last 40%, which contains attack types never seen in training.
 
-<p align="center"><img src="figures/training_curves.png" width="800"></p>
+<p align="center"><img src="figures/fig_timeline.png" width="420"></p>
 
-| Model | Epoch kept | Training loss | Validation loss | Validation MCC | Zero-day MCC |
-|---|---|---|---|---|---|
-| GraphSAGE | 187 | 0.021 | 0.041 | 0.849 | 0.434 |
-| GAT | 157 | 0.095 | 0.133 | 0.594 | 0.240 |
-| GCN | 287 | 0.124 | 0.164 | 0.602 | 0.242 |
-| MLP | 193 | 0.032 | 0.037 | 0.817 | 0.449 |
+| Model | Accuracy | Hacked devices found | False alarms | MCC |
+|---|---|---|---|---|
+| GraphSAGE | 97.2% | 70% | 2.4% | 0.441 |
+| GAT | 92.5% | 66% | 7.2% | 0.269 |
+| GCN | 93.7% | 62% | 5.8% | 0.261 |
+| MLP (no graph) | 97.7% | 70% | 1.9% | 0.478 |
+| Random Forest | 98.9% | 17% | 0.0% | 0.372 |
+| Linear SVM | 97.0% | 67% | 2.6% | 0.412 |
+| Logistic regression | 97.1% | 70% | 2.6% | 0.427 |
 
-Training and validation loss stay close, so the models do not overfit. MCC drops from about 0.85 on validation to about 0.44 on zero-day attacks, which shows how much harder new attack types are.
+Random Forest has the highest accuracy but finds only 17% of the hacked devices: it calls almost everything normal. This is why we compare models by **MCC**, which is high only when a model finds the attackers *and* raises few false alarms.
 
-### Step 6. Classify single connections (edge classification)
+<p align="center"><img src="figures/training_curves.png" width="760"></p>
+
+The dot on each curve is the epoch that early stopping keeps (GraphSAGE: epoch 187). Training and validation loss stay close, so there is no overfitting.
+
+### Step 4 - Classifying connections ([`4_classify_connections/`](4_classify_connections/))
 
 ```bash
-python src/nf_temporal_gnn.py --seeds 4 --tag zd60 --protocols temporal --val-mode train_windows \
-       --test-start 0.6 --unseen-only --epochs 30 --patience 5 --drop-features MIN_TTL MAX_TTL
+python 4_classify_connections/train_connection_models.py --protocols temporal --val-mode train_windows \
+       --test-start 0.6 --unseen-only --epochs 30 --patience 5 --drop-features MIN_TTL MAX_TTL --tag zd60
 ```
-Here every connection is classified, using the graph around it. This step has six runs (known and zero-day; the run scripts list them all) and takes several hours. While training, it prints one line per epoch and stops when the validation loss has not improved for 5 epochs:
 ```
   training E-GNN (graph)...
     epoch 01 | train 0.4140 | val 0.3143 | 88s
-    epoch 02 | train 0.2751 | val 0.2636 | 87s
-    ...
     epoch 08 | train 0.1891 | val 0.2206 | 88s      # lowest validation loss: this model is kept
-    ...
     epoch 13 | train 0.1449 | val 0.2491 | 89s      # 5 epochs without improvement: training stops
 ```
-Results on zero-day connections:
 
 | Model | MCC | Attacks found | Alerts correct |
 |---|---|---|---|
@@ -163,124 +179,47 @@ Results on zero-day connections:
 | Linear SVM | 0.664 | 77.8% | 86.6% |
 | MLP | 0.656 | 71.5% | 90.3% |
 
-<p align="center"><img src="figures/fig_mcc.png" width="460"></p>
-
-Full logs: [`results/logs/`](results/logs/) (`log_flow_*.txt`).
-
-### Step 7. Make the model smaller: pruning and 8-bit weights
+### Step 5 - Edge deployment ([`5_edge_deployment/`](5_edge_deployment/))
 
 ```bash
-python src/edge_real.py --test-start 0.6 --unseen-only --tag zd60
+python 5_edge_deployment/compress_models.py --test-start 0.6 --unseen-only --tag zd60
+TEST_START=0.6 UNSEEN_ONLY=1 TAG=zd60 python 5_edge_deployment/convert_to_tflite.py    # TensorFlow environment
+python 5_edge_deployment/gateway_simulation.py --test-start 0.6 --unseen-only --tag zd60
 ```
-```
-        model               variant   mcc        KB
-E-GNN (graph)            dense FP32 0.583   172.758
-E-GNN (graph)                  INT8 0.582   119.959
-E-GNN (graph)     pruned 70% + INT8 0.661    39.873
-E-GNN (graph)     pruned 90% + INT8 0.550    14.147
-Random Forest 100 trees, depth full 0.759 87292.868
-Random Forest     10 trees, depth 8 0.703   253.696
-```
-Pruning removes the 70% smallest weights. Quantization stores each remaining weight as an 8-bit number, q = round(w / s) with s = max|w| / 127. The GraphSAGE model goes from 173 KB to 40 KB and does not lose MCC.
+- **Pruning** removes the 70% smallest weights; **quantization** stores each weight in 8 bits instead of 32.
+- GraphSAGE goes from 173 KB to **40 KB** with no loss in MCC. A Random Forest needs 85.2 MB.
+- GCN and GAT also run as TensorFlow Lite models (9.7 KB and 18.8 KB).
+- On a simulated gateway with one CPU core, a window of 50,000 flows takes 84 ms. Even in the busiest window it is **39.6 times faster** than the traffic arrives.
 
-<p align="center"><img src="figures/edge_tradeoff.png" width="560"></p>
+<p align="center">
+<img src="figures/edge_tradeoff.png" width="420">&nbsp;&nbsp;<img src="figures/gateway_speed.png" width="420">
+</p>
 
-### Step 8. Convert to TensorFlow Lite
+### Step 6 - Results and figures ([`6_results/`](6_results/))
 
 ```bash
-TEST_START=0.6 UNSEEN_ONLY=1 TAG=zd60 python src/tflite_edge.py      # TensorFlow environment
+python 6_results/collect_results.py
+python 6_results/confidence.py
+python 6_results/paper_figures.py
+python 6_results/extra_figures.py
 ```
-| Model | Format | Size | MCC (devices, zero-day) |
-|---|---|---|---|
-| GCN | TFLite, 8-bit weights | 9.7 KB | 0.323 |
-| GAT | TFLite, 8-bit weights | 18.8 KB | 0.207 |
+These only read `results/`, so they run in seconds.
 
-The converted models are in [`models/`](models/) and give the same MCC as before conversion.
-
-### Step 9. Run on a simulated gateway
+### Step 7 - Neo4j ([`7_neo4j/`](7_neo4j/))
 
 ```bash
-python src/edge_demo.py --test-start 0.6 --unseen-only --tag zd60
+python 7_neo4j/export_to_neo4j.py
 ```
-```
-SIMULATED SMART-CITY GATEWAY (1 CPU core, compressed E-GNN; time = graph building + inference)
-  model size                      : 39.9 KB
-  test windows processed          : 221 (11,008,104 flows)
-  processing time per window      : median 84 ms, max 162 ms
-  real-time factor (arrival/proc) : median 4,461x, worst 39.6x  (>1 = keeps up)
-```
-The 40 KB model processes the test traffic in time order. Even in the busiest window it is 39.6 times faster than the traffic arrives.
-
-<p align="center"><img src="figures/gateway_speed.png" width="560"></p>
-
-### Step 10. Collect the results and measure confidence
-
-```bash
-python src/build_final_results.py
-python src/confidence_scores.py
-```
-The first script merges all runs into the `results/*_final.csv` files. The second computes 95% confidence intervals over the seeds and checks how confident each model is (zero-day test, devices):
-```
-=== temporal: confidence (mean over seeds) ===
-                     conf_correct  conf_wrong  p_attackers  p_normal    ece
-GraphSAGE                   0.993       0.857        0.686     0.027  0.017
-MLP                         0.993       0.812        0.682     0.021  0.012
-Random Forest               0.995       0.775        0.284     0.004  0.005
-```
-`p_attackers` is the average attack probability a model gives to the real attackers. GraphSAGE gives them 0.69 on average, while the Random Forest gives only 0.28, which is why it misses most of them. `ece` is the calibration error: a value close to 0 means the probabilities can be trusted.
-
-Each dot below is one seed:
-
-<p align="center"><img src="figures/mcc_spread.png" width="800"></p>
-
-### Step 11. Draw the figures
-
-```bash
-python src/paper_figures.py      # figures/fig_*.png (the paper figures)
-python src/results_figures.py    # figures/mcc_spread.png, edge_tradeoff.png, gateway_speed.png
-```
-These two scripts only read `results/`, so they run in seconds without the dataset.
-
-### Step 12. Export a graph to Neo4j
-
-```bash
-python src/neo4j_export.py
-```
-```
-neo4j/: window 504, 278 devices (3 attack-sending: ['Backdoor']), 297 links
-```
-Import [`neo4j/import.cypher`](neo4j/import.cypher) into Neo4j, then show every attacker and the devices it talked to:
+Import [`7_neo4j/import.cypher`](7_neo4j/import.cypher) into Neo4j, then show every attacker and the devices it talked to:
 ```cypher
 MATCH (a:Attacker)-[r:TALKS_TO]-(v:Device) RETURN a, r, v
 ```
 
-### Step 13. Build the demo model
-
-```bash
-python src/train_demo_model.py   # -> models/graphsage_devices_int8.pt
-python src/make_example.py       # -> examples/sample_window.npz
-python src/demo_graphsage.py
-```
-The demo window is the test window with the most devices sending new attack types. It was chosen without looking at any model's output.
-
 ---
-
-## Files
-
-```
-src/        code for every step above
-results/    all result files and training logs
-figures/    all figures
-models/     GraphSAGE 8-bit (PyTorch), GCN and GAT (TensorFlow Lite)
-examples/   one real test window for the demo
-neo4j/      one window as a Neo4j graph
-scripts/    run_all.ps1 / run_all.sh: steps 1-13 in order
-data/       how to get the dataset (not included, about 5.5 GB)
-```
 
 ## Limitations
 
-All results come from one testbed. The connection-level GCN and GAT use two seeds instead of four. Speed was measured on a laptop CPU, not on real IoT hardware.
+All real results come from one testbed. The connection-level GCN and GAT use two seeds instead of four. Speed was measured on a laptop CPU, not on real IoT hardware.
 
 ## Authors
 

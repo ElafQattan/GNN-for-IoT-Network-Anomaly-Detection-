@@ -1,0 +1,13 @@
+# Step 4 - Classifying single connections (edge classification)
+
+Here every connection (flow) is classified as normal or attack, using the two devices at its ends.
+
+| File | What it does | Output |
+|---|---|---|
+| `train_connection_models.py` | Trains GraphSAGE, GCN and GAT (E-GraphSAGE style) and the baselines; known and zero-day tests | `results/nf_ton_iot_v3_results_*.csv` |
+
+**Where to look:** the model is `class EdgeGNN`; training with class weights, weight decay and early stopping is `train_neural`.
+
+**Result (zero-day):** GCN finds 90.6% of the attack connections, Random Forest 79.3%.
+
+This step takes several hours (6 runs); the exact commands are in [`scripts/run_all.ps1`](../scripts/run_all.ps1).
