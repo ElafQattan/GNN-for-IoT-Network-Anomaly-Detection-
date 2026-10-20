@@ -1,19 +1,3 @@
-"""
-build_network.py  -  Step 1a: build the synthetic IoT network (the course task)
-
-What it does
-  Builds a network of 100 IoT devices and 200 links with NetworkX. 15 devices are compromised.
-  - each device gets 5 features: device type, traffic volume, connection frequency, packet size, uptime
-  - the compromised devices have features that overlap with normal devices on purpose,
-    but they are linked more to each other (like a botnet), so the clue is in the LINKS
-
-Output
-  data/synthetic/node_features.npy, node_labels.npy, edge_list.npy
-  figures/synthetic_network.png
-
-Run (from the repository root):  python 1_synthetic_network/build_network.py
-"""
-
 import os
 import random
 import numpy as np
