@@ -1,23 +1,3 @@
-"""
-export_to_neo4j.py  -  Step 7: export one window to Neo4j for visualisation
-Course tool: Neo4j for graph visualisation, on REAL traffic.
-
-Exports one 16-minute window of NF-ToN-IoT-v3 (by default the busiest window
-of the test period that contains attack-sending devices) as a device graph:
-
-  7_neo4j/devices.csv     one row per device (IP): flows sent/received,
-                          distinct peers, status (normal / attack-sending), attack type
-  7_neo4j/connections.csv one row per pair of devices that exchanged flows
-  7_neo4j/import.cypher   creates (:Device) nodes and [:TALKS_TO] relationships
-
-How to view it in Neo4j Desktop:
-  1. Create a local DBMS, open its "import" folder and copy the two CSV files there.
-  2. In Neo4j Browser run the statements in import.cypher.
-  3. MATCH (d:Device)-[r:TALKS_TO]-(e) RETURN d, r, e  and colour the "Attacker" label.
-
-Run build_device_graphs.py FIRST.  Usage: python export_to_neo4j.py [--window N]
-"""
-
 import argparse
 import os
 import numpy as np
