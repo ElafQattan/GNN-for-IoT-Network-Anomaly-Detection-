@@ -17,11 +17,7 @@ NOT_FEATURES = {SRC_COL, DST_COL, "L4_SRC_PORT", "L4_DST_PORT", "DNS_QUERY_ID",
 
 
 def open_csv(path):
-    """
-    Return a file handle to the CSV, reading straight out of a .zip if needed.
-    The official zip also holds a small feature-description CSV, so the
-    largest CSV inside is taken as the dataset.
-    """
+
     if path.lower().endswith(".zip"):
         zf = zipfile.ZipFile(path)
         members = [i for i in zf.infolist() if i.filename.lower().endswith(".csv")]
