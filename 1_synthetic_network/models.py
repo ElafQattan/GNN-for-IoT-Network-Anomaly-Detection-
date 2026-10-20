@@ -1,9 +1,3 @@
-"""
-models.py  -  the two GNNs of the course task (GCN and GAT) and their training function
-
-Used by train_and_compare.py and synthetic_figures.py.
-"""
-
 import numpy as np
 import torch
 import torch.nn as nn
