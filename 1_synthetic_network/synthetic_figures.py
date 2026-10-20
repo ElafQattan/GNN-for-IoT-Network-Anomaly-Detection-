@@ -1,16 +1,3 @@
-"""
-synthetic_figures.py  -  Step 1c: the figures of the synthetic network
-
-What it draws (into figures/)
-  synthetic_network.png    the network (blue = normal, orange = compromised)
-  synthetic_features.png   the features of normal and compromised devices overlap
-  synthetic_curves.png     training and validation loss per epoch for GCN and GAT (mean of 10 folds)
-  synthetic_confusion.png  confusion matrices of GAT, GCN, Random Forest and SVM
-  synthetic_message.png    message passing, and which neighbours GAT learned to listen to
-
-Run (after build_network.py):  python 1_synthetic_network/synthetic_figures.py
-"""
-
 import os
 import numpy as np
 import pandas as pd
