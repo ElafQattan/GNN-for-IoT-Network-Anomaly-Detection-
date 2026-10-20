@@ -1,13 +1,3 @@
-"""
-demo.py  -  Step 5f: the demo, runs in seconds without the dataset
-Runs our best device detector - GraphSAGE with 8-bit weights (models/graphsage_devices_int8.pt,
-trained on the first 60% of the traffic) - on one real 16-minute window from the zero-day test
-period (examples/sample_window.npz). No dataset download and no training needed.
-
-The window was chosen without looking at any model output: it is the zero-day test window with the
-most attacking devices. Usage (PyTorch + PyTorch Geometric):  python 5_edge_deployment/demo.py
-"""
-
 import sys
 import os
 import time
