@@ -1,15 +1,3 @@
-"""
-check_ttl.py  -  Step 2c: show that the TTL field is a shortcut (it is removed from all models)
-How much of the attack signal in NF-ToN-IoT-v3 is an operating-system artefact?
-Trains a depth-3 decision tree on MIN_TTL and MAX_TTL ONLY (no behaviour at
-all) and scores it with MCC under the random split and the temporal split
-used in the main experiments. A high score means TTL alone separates the
-classes - a testbed shortcut (attacker VMs vs. IoT devices), not attack
-behaviour - which is why the main experiments drop both TTL features.
-
-Usage:  python check_ttl.py [--seeds 4]
-"""
-
 import os
 import sys
 import argparse
