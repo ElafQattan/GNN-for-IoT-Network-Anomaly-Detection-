@@ -87,7 +87,8 @@ def main():
         print(f"\n=== {proto}: confidence (mean over seeds) ===")
         print(summ.loc[proto].reindex(ORDER).round(3).to_string())
     piv = ci.pivot_table(index=["protocol", "model"], columns="source", values="mean")
-    print("\nMCC main vs re-run (reproducibility):\n", piv.round(3).to_string())
+    print(f"\nMCC: saved final results vs the run tagged '{sfx[1:]}' (pass --tag of a new run to compare):\n",
+          piv.round(3).to_string())
 
     # ---- figure: distribution of the attack probability, temporal split, 3 models
     t = sc[sc.protocol == "temporal"]
