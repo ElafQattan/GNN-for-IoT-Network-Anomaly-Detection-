@@ -1,12 +1,3 @@
-"""
-train_demo_model.py  -  Step 5d: train and save the small model used by demo.py
-Trains the device-level GraphSAGE exactly as in train_device_models.py (zero-day split: training
-windows from the first 60% of the traffic, seed 0), compresses it to 8-bit weights and saves it as
-models/graphsage_devices_int8.pt together with the feature statistics, so that demo.py can
-run it on new traffic without the dataset.
-Needs data_raw/nf-ton-iot-v3/node_graphs.npz.  Usage: python 5_edge_deployment/train_demo_model.py
-"""
-
 import sys
 import os
 import numpy as np
