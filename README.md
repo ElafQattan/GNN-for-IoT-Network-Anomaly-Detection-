@@ -65,6 +65,31 @@ On a simulated gateway with **one CPU core**, the 40 KB GraphSAGE built the grap
 
 **Why accuracy is not enough:** only 276 of 20,397 test devices are attacking, so a detector that calls *every* device normal reaches 98.6% accuracy. We therefore rank models by the **Matthews correlation coefficient (MCC)**, which is high only when a model finds the attackers *and* avoids false alarms. The Random Forest has the highest accuracy (98.9%) but misses 83% of the zero-day attackers.
 
+### Training curves, spread over seeds, edge deployment
+
+**Training (device level, zero-day split, seed 0).** Every model is trained for 300 epochs here so the whole curve is visible. The dot marks the epoch that early stopping keeps, which is the lowest validation loss before 30 epochs without improvement. Training and validation loss stay close, so weight decay, dropout and early stopping keep the models from overfitting. The right panel is drawn for illustration only and is never used to choose a model.
+
+<p align="center"><img src="figures/training_curves.png" width="820"></p>
+
+| Model | Epoch kept | Training loss | Validation loss | Validation MCC | Zero-day MCC |
+|---|---|---|---|---|---|
+| GraphSAGE | 187 | 0.021 | 0.041 | 0.849 | 0.434 |
+| GAT | 157 | 0.095 | 0.133 | 0.594 | 0.240 |
+| GCN | 287 | 0.124 | 0.164 | 0.602 | 0.242 |
+| MLP | 193 | 0.032 | 0.037 | 0.817 | 0.449 |
+
+All four models score much lower on zero-day attacks than on validation data from the training period. Detecting attack types that never appeared in training is the hard part of the problem.
+
+**Spread over seeds (device level).** Each dot is one run (seed); each bar is the mean with its 95% confidence interval. On known attacks the Random Forest is best and very stable. On zero-day attacks its runs scatter between 0.20 and 0.59, while GraphSAGE stays between 0.37 and 0.50.
+
+<p align="center"><img src="figures/mcc_spread.png" width="820"></p>
+
+**Model size against quality, and speed on a gateway.** Pruning 70% of the GraphSAGE weights and storing them as 8-bit numbers shrinks the model from 173 KB to 40 KB without losing MCC. A Random Forest needs about 250 KB or more to do better. On one CPU core, every 50,000-flow window is processed far below the real-time limit.
+
+<p align="center">
+<img src="figures/edge_tradeoff.png" width="420">&nbsp;&nbsp;<img src="figures/gateway_speed.png" width="420">
+</p>
+
 ## Try it in 10 seconds (no dataset needed)
 
 `models/graphsage_devices_int8.pt` is our best device detector (GraphSAGE, 8-bit weights, trained on the first 60% of the traffic). `examples/sample_window.npz` is one real 16-minute window from the zero-day test period, chosen **without looking at any model output** (the test window with the most devices sending attack types never seen in training).
@@ -124,9 +149,10 @@ python src/prepare_nf_ton_iot.py path/to/NF-ToN-IoT-v3.zip      # -> data_raw/nf
 | 9 | Pruning + 8-bit | `edge_real.py --test-start 0.6 --unseen-only --tag zd60` | `edge_real_seed0_zd60.csv` | ~1 h |
 | 10 | Gateway simulation | `edge_demo.py --test-start 0.6 --unseen-only --tag zd60` | `edge_demo_zd60.csv` | < 1 h |
 | 11 | TensorFlow Lite | `TEST_START=0.6 UNSEEN_ONLY=1 TAG=zd60 python src/tflite_edge.py` | `tflite_edge_zd60.csv`, `models/*.tflite` | < 1 h |
-| 12 | Figures | `paper_figures.py` | `figures/fig_*.png` | minutes |
+| 12 | Figures | `paper_figures.py`, `results_figures.py` | `figures/*.png` | minutes |
 | 13 | Neo4j export | `neo4j_export.py` | `neo4j/` | seconds |
 | 14 | Demo model | `train_demo_model.py`, `make_example.py` | `models/graphsage_devices_int8.pt`, `examples/` | minutes |
+| 15 | Training curves | `training_curves.py` | `training_curves.csv`, `figures/training_curves.png` | ~3 min |
 
 All results of our runs are already in [`results/`](results/) (with the training logs in `results/logs/`), so steps 7, 8 and 12 can be re-run immediately without the long experiments.
 
@@ -142,7 +168,7 @@ MATCH (a:Attacker)-[r:TALKS_TO]-(v:Device) RETURN a, r, v
 ```
 src/        all experiment code (run from the repository root)
 results/    every result file used in the paper (+ logs/)
-figures/    the paper figures
+figures/    the paper figures (fig_*) and the extra figures shown above
 models/     trained models: GraphSAGE 8-bit (PyTorch), GCN and GAT (TensorFlow Lite)
 examples/   one real test window for the demo
 neo4j/      one window as a Neo4j graph

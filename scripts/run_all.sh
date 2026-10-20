@@ -32,8 +32,10 @@ TEST_START=0.6 UNSEEN_ONLY=1 TAG=zd60 "$TF_PYTHON" src/tflite_edge.py
 
 step "7. final results"      src/build_final_results.py
 step "8. confidence scores"  src/confidence_scores.py
-step "12. figures"           src/paper_figures.py
+step "12a. paper figures"    src/paper_figures.py
+step "12b. result figures"   src/results_figures.py
 step "13. Neo4j export"      src/neo4j_export.py
 step "14a. demo model"       src/train_demo_model.py
 step "14b. demo window"      src/make_example.py
+step "15. training curves"   src/training_curves.py
 step "demo"                  src/demo_graphsage.py

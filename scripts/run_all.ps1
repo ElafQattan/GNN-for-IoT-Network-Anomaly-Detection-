@@ -33,8 +33,10 @@ $env:TEST_START = "0.6"; $env:UNSEEN_ONLY = "1"; $env:TAG = "zd60"
 
 Step "7. final results"      @("src/build_final_results.py")
 Step "8. confidence scores"  @("src/confidence_scores.py")
-Step "12. figures"           @("src/paper_figures.py")
+Step "12a. paper figures"    @("src/paper_figures.py")
+Step "12b. result figures"   @("src/results_figures.py")
 Step "13. Neo4j export"      @("src/neo4j_export.py")
 Step "14a. demo model"       @("src/train_demo_model.py")
 Step "14b. demo window"      @("src/make_example.py")
+Step "15. training curves"   @("src/training_curves.py")
 Step "demo"                  @("src/demo_graphsage.py")
