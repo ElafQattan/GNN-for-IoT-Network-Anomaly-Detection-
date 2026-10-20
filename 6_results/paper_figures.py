@@ -1,20 +1,3 @@
-"""
-paper_figures.py  -  Step 6c: the figures of the paper
-The five figures of the ICAISC 2027 paper, drawn with ONE shared style so they look like a set:
-every figure is exactly one IEEE column wide (3.5 in), uses the same 7-pt font, and the colours
-always mean the same thing:
-    orange = attack / attacking device      blue = our GNNs and the zero-day test
-    grey   = known attacks / other devices  light shading = training (grey) vs test (orange)
-
-  fig_overview.png   (a) the detector at a gateway, (b) the workflow
-  fig_graph.png      device graph of one real test window
-  fig_timeline.png   attack types over time with the training / test cut
-  fig_confusion.png  confusion matrices on zero-day attacks (devices)
-  fig_mcc.png        MCC on known vs zero-day attacks, (a) devices, (b) connections
-
-Run after collect_results.py and confidence.py. Writes to figures/.
-"""
-
 import sys
 import os
 import numpy as np
