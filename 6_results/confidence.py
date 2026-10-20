@@ -1,20 +1,3 @@
-"""
-confidence.py  -  Step 6b: confidence intervals over the seeds and how sure the models are
-Confidence-score analysis of the device-level models (node classification), from the attack
-probability p_v of every test device saved by `train_device_models.py --tag scores`.
-
-For each protocol and model (mean over seeds):
-  conf_v = max(p_v, 1 - p_v)                  confidence of the decision
-  mean confidence of correct and of wrong decisions
-  ECE (10 bins over [0.5, 1]) and Brier score  are the probabilities honest?
-  high-confidence alerts (p_v >= 0.9)         precision and share of attackers they contain
-And the 95% confidence interval of the MCC over seeds: mean +- t_{0.975,n-1} s / sqrt(n).
-
-Outputs: results/confidence_summary.csv, results/mcc_ci.csv and two figures
-(figures/confidence_hist.png).
-Usage: python confidence.py [--tag scores]
-"""
-
 import argparse
 import os
 import numpy as np
