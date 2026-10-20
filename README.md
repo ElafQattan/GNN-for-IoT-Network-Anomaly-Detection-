@@ -1,6 +1,6 @@
 # GNN for IoT Network Anomaly Detection: Zero-Day Attacks
 
-Code and results for our ICAISC 2027 paper *"Can Graph Neural Networks Detect Zero-Day Attacks on IoT Devices? A Study on Real Smart-City Traffic"*.
+Code and results for our ICAISC 2027 paper *"Graph Neural Networks for Zero-Day Attack Detection in IoT Networks"*.
 
 We train graph neural networks (GCN, GAT, GraphSAGE) on the first 60% of a real IoT traffic capture and test them on the last 40%, which contains attack types the models never saw. We compare them with four classical models (MLP, Random Forest, linear SVM, logistic regression) and then compress the best GNN for an IoT gateway.
 
