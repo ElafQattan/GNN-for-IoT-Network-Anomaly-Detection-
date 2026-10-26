@@ -223,7 +223,7 @@ All real results come from one testbed. The connection-level GCN and GAT use two
 
 ## Authors
 
-Jana Wasfi and Elaf Qattan, supervised by Dr. Wael Alheadary. College of Computer Science and Engineering, Taibah University, Madinah, Saudi Arabia.
+Jana Wasfi and Elaf Qattan, supervised by Dr. Wael G. Alheadary. College of Computer Science and Engineering, Taibah University, Madinah, Saudi Arabia.
 
 ## License
 
