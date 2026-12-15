@@ -7,3 +7,8 @@ __pycache__/
 .venv/
 venv/
 *_env/
+
+# tools downloaded by 9_live_monitoring/start_monitoring.ps1 and the C compiler for step 10
+tools/
+*.exe
+*.pdb
