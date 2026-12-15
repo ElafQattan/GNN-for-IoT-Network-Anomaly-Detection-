@@ -55,3 +55,24 @@ python 8_cross_dataset/cross_dataset_devices.py          # about 15 minutes
 Download: NF-BoT-IoT-v3 from the University of Queensland NetFlow datasets page (https://staff.itee.uq.edu.au/marius/NIDS_datasets/); see [`data/README.md`](../data/README.md).
 - The CSV contains infinite bytes-per-second values for zero-length flows. `prepare_dataset.py` sets them to 0, like missing values; NF-ToN-IoT-v3 has none.
 - **Not tested here:** connection-level (step 4) models across datasets.
+
+## With entropy features (`--tag _entropy`, 4 seeds, MCC on the new network)
+
+| Model | 92 features | + entropy |
+|---|---|---|
+| **GraphSAGE** | 0.549 | **0.659 ± 0.099** |
+| MLP | 0.605 | 0.630 ± 0.075 |
+| SepGNN | 0.502 | 0.574 ± 0.094 |
+| GCN | 0.271 | 0.529 ± 0.014 (+0.26, p < 0.001) |
+| XGBoost | 0.394 | 0.461 ± 0.025 |
+| Random Forest | 0.150 | 0.152 |
+
+- With entropy, GraphSAGE has the highest mean on the unseen network. The difference from MLP is not significant (p = 0.72).
+- Entropy helps the graph models most here: GCN gains +0.26 and GraphSAGE +0.11 (p = 0.07).
+- The tree models still do not transfer.
+
+```bash
+python 8_cross_dataset/cross_dataset_devices.py --tag _entropy --ton data_raw/nf-ton-iot-v3/node_graphs_entropy.npz \
+       --bot data_raw/nf-bot-iot-v3/node_graphs_entropy.npz
+```
+

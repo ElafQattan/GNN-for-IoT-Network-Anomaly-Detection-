@@ -52,3 +52,32 @@ Accuracy is not used to compare models, because only about 1.4% of the zero-day 
 ```bash
 python 3_find_hacked_devices/graph_ablation.py --tag zd60 --protocols random temporal --test-start 0.6 --unseen-only
 ```
+
+## Fixing zero-day: entropy features and a heterophily-aware GNN
+
+**Why the graph fails on zero-day:**
+- 94% (training period) to 98% (test period) of an attacker's neighbours are normal victims. Averaging over neighbours dilutes the attacker's own signal.
+- The share of links involving attackers falls from 55% to 15.5% between the periods.
+
+We tried two fixes (4 seeds, MCC):
+- **Entropy features** (`2_real_data/add_entropy_features.py`).
+- **SepGNN** (`GNN("sep")` in `train_device_models.py`): the device's own features, its 1-hop and its 2-hop neighbours go through separate channels and are only joined at the end (the H2GCN idea).
+
+| Model | Zero-day, 92 features | Zero-day, + entropy | Change (paired p) |
+|---|---|---|---|
+| XGBoost | 0.733 | **0.848** | +0.115 (p = 0.02) |
+| Random Forest | 0.372 | 0.654 | +0.282 (p = 0.07) |
+| MLP | 0.478 | 0.540 | +0.062 (p = 0.03) |
+| SepGNN | 0.485 | 0.530 | +0.046 (p = 0.35) |
+| GraphSAGE (real graph) | 0.441 | 0.458 | +0.016 (p = 0.25) |
+| GraphSAGE (rewired graph) | - | 0.535 | |
+
+- **Entropy helps zero-day:** XGBoost with entropy is the best zero-day model (0.848 MCC, 78% of attackers found, 0.1% false alarms).
+- **SepGNN is not significantly better than GraphSAGE** (0.485 vs 0.441, p = 0.17).
+- **Inside one network, the real links still do not help on zero-day:** the rewired graph is as good or better.
+
+```bash
+python 3_find_hacked_devices/graph_ablation.py --tag zd60_entropy --protocols random temporal --test-start 0.6 --unseen-only \
+       --gnns sage sep --null-graphs rewired --graphs data_raw/nf-ton-iot-v3/node_graphs_entropy.npz
+```
+

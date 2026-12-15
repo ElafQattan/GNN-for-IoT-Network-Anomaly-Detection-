@@ -71,7 +71,8 @@ def run_models(Xtr_raw, ytr, Xte_raw, yte, ei_tr, ei_te, ntr_s, ntr_d, nte_s, nt
                                           np.hstack([Xte, neighbour_mean(Xte, nte_s, nte_d)]))
     xtr, xte = torch.from_numpy(Xtr), torch.from_numpy(Xte)
     yt = torch.from_numpy(ytr.astype(np.int64))
-    for kind, name in (("mlp", "MLP"), ("gcn", "GCN"), ("gat", "GAT"), ("sage", "GraphSAGE")):
+    for kind, name in (("mlp", "MLP"), ("gcn", "GCN"), ("gat", "GAT"), ("sage", "GraphSAGE"),
+                       ("sep", "SepGNN (ego + neighbours)")):
         _, m = train_gnn(kind, xtr, ei_tr, yt, torch.from_numpy(tr_mask), torch.from_numpy(va_mask), seed)
         m.eval()
         with torch.no_grad():
@@ -82,8 +83,11 @@ def run_models(Xtr_raw, ytr, Xte_raw, yte, ei_tr, ei_te, ntr_s, ntr_d, nte_s, nt
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=4)
+    ap.add_argument("--ton", default=TON, help="training graphs (e.g. node_graphs_entropy.npz)")
+    ap.add_argument("--bot", default=BOT, help="test graphs, same feature set")
+    ap.add_argument("--tag", default="", help="suffix for the result files")
     args = ap.parse_args()
-    ton, bot = load(TON), load(BOT)
+    ton, bot = load(args.ton), load(args.bot)
     assert list(ton["feature_names"]) == list(bot["feature_names"]), "feature sets differ"
     bot_names = [str(a) for a in bot["attack_names"]]
     print(f"ToN-IoT: {len(ton['y']):,} device snapshots, {ton['y'].mean():.1%} attacking")
@@ -118,8 +122,8 @@ def main():
                                          "devices": int(sel.sum()), "recall": float((p[sel] >= 0.5).mean())})
             print(f"  seed {seed} {setting}: done", flush=True)
         os.makedirs("results", exist_ok=True)
-        pd.DataFrame(rows).to_csv(os.path.join("results", "cross_dataset_devices.csv"), index=False)
-        pd.DataFrame(cls_rows).to_csv(os.path.join("results", "cross_dataset_devices_per_class.csv"), index=False)
+        pd.DataFrame(rows).to_csv(os.path.join("results", f"cross_dataset_devices{args.tag}.csv"), index=False)
+        pd.DataFrame(cls_rows).to_csv(os.path.join("results", f"cross_dataset_devices_per_class{args.tag}.csv"), index=False)
 
     res = pd.DataFrame(rows)
     for setting, g in res.groupby("setting", sort=False):

@@ -43,6 +43,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--graphs", default=os.path.join("data_raw", "nf-ton-iot-v3", "node_graphs.npz"))
     ap.add_argument("--test-start", type=float, default=0.6)
+    ap.add_argument("--tag", default="", help="suffix for the output files")
     args = ap.parse_args()
 
     d = np.load(args.graphs, allow_pickle=True)
@@ -107,16 +108,16 @@ def main():
                      "recall": (p[y[te] == 1] == 1).mean(), "fpr": (p[y[te] == 0] == 1).mean()})
     res = pd.DataFrame(rows).sort_values("mcc_zero_day", ascending=False)
     os.makedirs("results", exist_ok=True)
-    res.to_csv(os.path.join("results", "leakage_audit.csv"), index=False)
+    res.to_csv(os.path.join("results", f"leakage_audit{args.tag}.csv"), index=False)
     log(f"\n4. Single-feature depth-3 trees on the zero-day TEST set (flag: MCC > {SHORTCUT_MCC})")
     for _, r in res.head(10).iterrows():
         flag = "  <-- shortcut candidate" if r.mcc_zero_day > SHORTCUT_MCC else ""
         log(f"  {r.feature:<40} MCC {r.mcc_zero_day:6.3f}  recall {r.recall:5.1%}  FPR {r.fpr:5.1%}{flag}")
     log(f"  features flagged: {(res.mcc_zero_day > SHORTCUT_MCC).sum()} of {len(res)}")
 
-    with open(os.path.join("results", "leakage_audit.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join("results", f"leakage_audit{args.tag}.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    print("\nSaved results/leakage_audit.csv and results/leakage_audit.txt")
+    print(f"\nSaved results/leakage_audit{args.tag}.csv and .txt")
 
 
 if __name__ == "__main__":

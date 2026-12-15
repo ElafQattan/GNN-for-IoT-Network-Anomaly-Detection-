@@ -32,12 +32,34 @@ def ip_to_uint32(series: pd.Series) -> np.ndarray:
     return (o[:, 0] << 24) | (o[:, 1] << 16) | (o[:, 2] << 8) | o[:, 3]
 
 
+def ports_only(csv_path, out_path):
+    parts = {k: [] for k in ("src", "dst", "sport", "dport", "t")}
+    with open_csv(csv_path) as f:
+        cols = [SRC_COL, DST_COL, "L4_SRC_PORT", "L4_DST_PORT", TIME_COL]
+        for i, df in enumerate(pd.read_csv(f, chunksize=CHUNK_ROWS, usecols=lambda c: c.strip() in cols), 1):
+            df.columns = [c.strip() for c in df.columns]
+            parts["src"].append(ip_to_uint32(df[SRC_COL])); parts["dst"].append(ip_to_uint32(df[DST_COL]))
+            parts["sport"].append(df["L4_SRC_PORT"].to_numpy(np.uint16))
+            parts["dport"].append(df["L4_DST_PORT"].to_numpy(np.uint16))
+            parts["t"].append(df[TIME_COL].to_numpy(np.int64))
+            print(f"chunk {i}", flush=True)
+    data = {k: np.concatenate(v) for k, v in parts.items()}
+    order = np.argsort(data["t"], kind="stable")            # same order as the full cache
+    np.savez(out_path, **{k: v[order] for k, v in data.items() if k != "t"})
+    print(f"Saved ports of {len(order):,} flows -> {out_path}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("csv_path")
     parser.add_argument("out_path", nargs="?", default=DEFAULT_OUT)
     parser.add_argument("--fraction", type=float, default=1.0)
+    parser.add_argument("--ports-only", action="store_true",
+                        help="save only src/dst IPs and ports (same time order) to out_path, for a cache "
+                             "made before ports were stored (used by add_entropy_features.py)")
     args = parser.parse_args()
+    if args.ports_only:
+        return ports_only(args.csv_path, args.out_path)
 
     with open_csv(args.csv_path) as f:
         columns = [c.strip() for c in pd.read_csv(f, nrows=0).columns]

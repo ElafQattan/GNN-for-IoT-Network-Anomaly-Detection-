@@ -19,11 +19,27 @@ SEEDS = 4
 EPOCHS, PATIENCE = 300, 30
 
 
+def mean_neighbours(h, ei):
+    """Mean of the neighbours' vectors (0 for a device without links); ei holds both directions."""
+    src, dst = ei
+    out = torch.zeros_like(h).index_add_(0, dst, h[src])
+    deg = torch.zeros(h.shape[0], device=h.device).index_add_(0, dst, torch.ones_like(dst, dtype=h.dtype))
+    return out / deg.clamp(min=1).unsqueeze(1)
+
+
 class GNN(nn.Module):
     def __init__(self, kind, f_in, hidden=64, dropout=0.3):
         super().__init__()
         self.kind, self.dropout = kind, dropout
-        if kind == "mlp":
+        if kind == "sep":
+            # heterophily-aware (H2GCN idea): the device's own features, its 1-hop neighbours and its
+            # 2-hop neighbours go through SEPARATE channels and are only concatenated at the end, so the
+            # (mostly normal) neighbours of an attacker cannot dilute its own signal
+            hh = hidden // 2
+            self.ego1, self.ego2 = nn.Linear(f_in, hh), nn.Linear(hh, hh)
+            self.nb1, self.nb2 = nn.Linear(f_in, hh), nn.Linear(hh, hh)
+            self.out = nn.Linear(3 * hh, 2)
+        elif kind == "mlp":
             self.l1, self.l2 = nn.Linear(f_in, hidden), nn.Linear(hidden, 2)
         elif kind == "gat":
             self.l1, self.l2 = GATConv(f_in, hidden // 4, heads=4), GATConv(hidden, 2, heads=1)
@@ -32,6 +48,12 @@ class GNN(nn.Module):
             self.l1, self.l2 = layer(f_in, hidden), layer(hidden, 2)
 
     def forward(self, x, ei):
+        if self.kind == "sep":
+            drop = lambda t: F.dropout(t, self.dropout, self.training)
+            ego = F.relu(self.ego2(drop(F.relu(self.ego1(x)))))             # own features only
+            n1 = F.relu(self.nb1(mean_neighbours(x, ei)))                   # 1-hop neighbours
+            n2 = F.relu(self.nb2(drop(mean_neighbours(n1, ei))))            # 2-hop neighbours
+            return self.out(drop(torch.cat([ego, n1, n2], 1)))
         if self.kind == "mlp":
             return self.l2(F.dropout(F.relu(self.l1(x)), self.dropout, self.training))
         h = F.elu(self.l1(x, ei)) if self.kind == "gat" else F.relu(self.l1(x, ei))    # message passing, layer 1

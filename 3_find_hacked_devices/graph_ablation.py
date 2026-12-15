@@ -162,7 +162,7 @@ def main():
     n_win = len(d["t_start"])
     flow_offsets = np.concatenate([[0], np.cumsum(np.full(n_win, 50_000))])
     y = torch.from_numpy(y_np)
-    gnn_names = {"gcn": "GCN", "gat": "GAT", "sage": "GraphSAGE"}
+    gnn_names = {"gcn": "GCN", "gat": "GAT", "sage": "GraphSAGE", "sep": "SepGNN (ego + neighbours)"}
 
     rows, rew_rows = [], []
     for seed in range(args.seeds):
