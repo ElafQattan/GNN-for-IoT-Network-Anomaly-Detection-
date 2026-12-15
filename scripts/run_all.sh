@@ -18,6 +18,7 @@ step "2b. data check"          2_real_data/check_data.py "$ZIP"
 step "2c. TTL check"           2_real_data/check_ttl.py
 step "2d. device graphs"        2_real_data/build_device_graphs.py
 step "2e. leakage audit"        2_real_data/check_leakage.py
+step "2f. heterophily"         2_real_data/check_heterophily.py
 
 step "3a. devices, known attacks"  3_find_hacked_devices/train_device_models.py --protocols random --tag known
 step "3b. devices, zero-day"       3_find_hacked_devices/train_device_models.py --protocols temporal --test-start 0.6 --unseen-only --tag zd60
@@ -41,6 +42,7 @@ step "6a. collect results"   6_results/collect_results.py
 step "6b. confidence"        6_results/confidence.py
 step "6c. main figures"     6_results/main_figures.py
 step "6d. result figures"    6_results/extra_figures.py
+step "6e. zero-day figures"  6_results/zero_day_figures.py
 step "7. Neo4j export"       7_neo4j/export_to_neo4j.py
 step "5d. demo model"        5_edge_deployment/train_demo_model.py
 step "5e. demo window"       5_edge_deployment/make_demo_window.py

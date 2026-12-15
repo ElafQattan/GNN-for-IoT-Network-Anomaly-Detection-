@@ -23,6 +23,8 @@ The GNNs are trained three times:
 - **rewired:** every device keeps its number of links, but the partners are shuffled.
 - **random:** the same number of links, between random devices.
 
+<p align="center"><img src="../figures/zd_graph_ablation.png" width="700"></p>
+
 | Model | Known attacks (random split) | Zero-day attacks |
 |---|---|---|
 | XGBoost + neighbour mean | **0.927** | **0.764** |
@@ -55,13 +57,18 @@ python 3_find_hacked_devices/graph_ablation.py --tag zd60 --protocols random tem
 
 ## Fixing zero-day: entropy features and a heterophily-aware GNN
 
-**Why the graph fails on zero-day:**
+**Why the graph fails on zero-day** (`2_real_data/check_heterophily.py`):
+
+<p align="center"><img src="../figures/zd_heterophily.png" width="640"></p>
+
 - 94% (training period) to 98% (test period) of an attacker's neighbours are normal victims. Averaging over neighbours dilutes the attacker's own signal.
 - The share of links involving attackers falls from 55% to 15.5% between the periods.
 
 We tried two fixes (4 seeds, MCC):
 - **Entropy features** (`2_real_data/add_entropy_features.py`).
 - **SepGNN** (`GNN("sep")` in `train_device_models.py`): the device's own features, its 1-hop and its 2-hop neighbours go through separate channels and are only joined at the end (the H2GCN idea).
+
+<p align="center"><img src="../figures/zd_entropy.png" width="600"></p>
 
 | Model | Zero-day, 92 features | Zero-day, + entropy | Change (paired p) |
 |---|---|---|---|
@@ -92,6 +99,8 @@ The combination rules were fixed before testing:
 Scenarios:
 - **zeroday**: ToN-IoT, unseen attack types.
 - **newnet**: train on ToN-IoT, test on all of BoT-IoT.
+
+<p align="center"><img src="../figures/zd_hybrid.png" width="860"></p>
 
 | Model | Zero-day | New network |
 |---|---|---|

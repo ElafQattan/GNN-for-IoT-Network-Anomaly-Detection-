@@ -58,6 +58,9 @@ Download: NF-BoT-IoT-v3 from the University of Queensland NetFlow datasets page 
 
 ## With entropy features (`--tag _entropy`, 4 seeds, MCC on the new network)
 
+<p align="center"><img src="../figures/zd_cross_dataset.png" width="640"></p>
+<p align="center"><img src="../figures/zd_per_attack.png" width="600"></p>
+
 | Model | 92 features | + entropy |
 |---|---|---|
 | **GraphSAGE** | 0.549 | **0.659 ± 0.099** |

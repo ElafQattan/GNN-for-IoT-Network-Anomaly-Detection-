@@ -1,14 +1,44 @@
-# GNN for IoT Network Anomaly Detection
+# GNN for Zero-Day Attack Detection in IoT Networks
 
-Graph neural networks that find hacked IoT devices in real network traffic, including attacks never seen in training (zero-day), tested on a second network, compressed for a gateway, monitored live in Grafana and ported to an ARM Cortex-M4F microcontroller.
+**The goal:** find hacked IoT devices in real network traffic, including attacks **never seen in training** (zero-day).
 
-When an IoT device is hacked, it starts talking to devices it normally ignores. A **graph neural network (GNN)** can see this, because it looks at each device together with its neighbours. We built GNN detectors step by step:
-1. a small synthetic network (the course task);
-2. 27.5 million real network flows with attacks the models had never seen (**zero-day attacks**);
-3. honest checks: data leakage, does the graph really help, and a second network never seen in training;
-4. a small model for an IoT gateway, a live Grafana dashboard, and C code for an ARM microcontroller.
+**The approach:**
+- Each 50,000-flow window of traffic becomes a graph: devices are nodes, and two devices that talked are linked.
+- Graph neural networks (GCN, GAT, GraphSAGE) are compared honestly with MLP, Random Forest and XGBoost.
+- The comparison is made on two hard tests:
+  1. **Zero-day:** train on the first 60% of NF-ToN-IoT-v3, test on attack types that appear only later.
+  2. **New network:** train on NF-ToN-IoT-v3, test on NF-BoT-IoT-v3 (other devices, other attackers).
 
-<p align="center"><img src="figures/fig_overview.png" width="460"></p>
+<p align="center"><img src="figures/zd_summary.png" width="680"></p>
+
+## Main findings
+
+1. **Zero-day on the same network:** XGBoost with 12 entropy features is best (MCC **0.848**, 78% of attackers found, 0.1% false alarms). The graph does not help here.
+2. **Why the graph does not help:** 98% of a zero-day attacker's neighbours are normal devices, so averaging over neighbours hides it. A rewired or random graph does as well as the real one.
+3. **Entropy features** describe how a device spreads its traffic over destinations, ports and protocols. They raise every model on zero-day (XGBoost 0.733 → 0.848).
+4. **New network:**
+   - The trees collapse (XGBoost 0.461, Random Forest 0.15).
+   - GraphSAGE (0.659) and MLP (0.630) hold up.
+   - Stacking XGBoost with the MLP gives the best result: **0.828**.
+5. **No single model wins both tests.**
+   - Combining models helps on a new network but hurts on zero-day.
+   - The combination rule chosen in advance (the average) did not win either test.
+
+## The flow
+
+```mermaid
+flowchart LR
+    A["Raw NetFlow v3<br/>27.5 M flows"] --> B["Device graphs<br/>50,000-flow windows<br/>92 features"]
+    B --> C["+ 12 entropy<br/>features"]
+    B --> L["Leakage audit<br/>heterophily check"]
+    C --> D["Zero-day test<br/>(later attack types)"]
+    C --> E["New-network test<br/>(NF-BoT-IoT-v3)"]
+    D --> F["Models: GNNs, MLP,<br/>trees, XGBoost, hybrid"]
+    E --> F
+    F --> G["Compressed GraphSAGE<br/>40 KB, INT8"]
+    G --> H["Live Grafana<br/>dashboard"]
+    G --> I["C code for<br/>ARM Cortex-M4F"]
+```
 
 ## Results in short
 
@@ -24,10 +54,6 @@ When an IoT device is hacked, it starts talking to devices it normally ignores. 
 | Real traffic: attack connections found (zero-day) | GCN 90.6%, Random Forest 79.3% |
 | Model size after compression | GraphSAGE 40 KB vs Random Forest 85.2 MB |
 | ARM Cortex-M4F (C code) | 23 KB flash, 18 KB RAM; identical to PyTorch on PC (board timing: see step 10) |
-
-**In one sentence:**
-- On the network it was trained on, XGBoost with entropy features is the strongest detector.
-- On a network it has never seen, GraphSAGE and MLP with entropy hold up, and the tree models do not.
 
 ## Try it (no dataset needed)
 
@@ -49,8 +75,8 @@ One folder per step, numbered in the order we did the work. Every folder has its
 
 ```
 1_synthetic_network/     Step 1  the course task: a 100-device network we built ourselves
-2_real_data/             Step 2  the real dataset: checks and building the graphs
-3_find_hacked_devices/   Step 3  GNNs that find hacked devices (node classification)
+2_real_data/             Step 2  the real dataset: checks, leakage audit, device graphs, entropy features
+3_find_hacked_devices/   Step 3  finding hacked devices: GNNs vs trees, graph ablation, hybrid (main zero-day work)
 4_classify_connections/  Step 4  GNNs that classify every connection (edge classification)
 5_edge_deployment/       Step 5  pruning, 8-bit, TensorFlow Lite, gateway simulation, demo
 6_results/               Step 6  collects the results and draws the figures
@@ -86,6 +112,8 @@ tools/      Prometheus, Grafana, Zig (C compiler): downloaded locally, not in Gi
 | Cross-validation | `1_synthetic_network/train_and_compare.py` | `RepeatedStratifiedKFold` |
 | Early stopping on the synthetic network | `1_synthetic_network/models.py` | `train_gnn_early_stop` |
 | Leakage audit | `2_real_data/check_leakage.py` | the whole file |
+| Heterophily (who the attackers' neighbours are) | `2_real_data/check_heterophily.py` | the whole file |
+| Entropy features | `2_real_data/add_entropy_features.py` | `entropy_by`, `hist_entropy` |
 | Building a graph from real traffic | `2_real_data/build_device_graphs.py` | the loop over windows in `main` |
 | Removing the TTL shortcut | `2_real_data/check_ttl.py` | the whole file |
 | GCN, GAT, GraphSAGE (message passing) | `3_find_hacked_devices/train_device_models.py` | `class GNN` |
@@ -94,6 +122,8 @@ tools/      Prometheus, Grafana, Zig (C compiler): downloaded locally, not in Gi
 | **Overfitting:** L2 weight decay, dropout, early stopping | `3_find_hacked_devices/train_device_models.py` | `train_gnn` and `GNN.forward` (comments mark each one) |
 | Training curves (epochs) | `3_find_hacked_devices/training_curves.py` | the whole file |
 | MCC and false alarms | `3_find_hacked_devices/train_device_models.py` | `metrics` |
+| SepGNN (own features and neighbours kept apart) | `3_find_hacked_devices/train_device_models.py` | `GNN`, the `"sep"` branch |
+| Hybrid: mean / max / stacking | `3_find_hacked_devices/hybrid_model.py` | `combine` |
 | XGBoost and the rewired / random graphs | `3_find_hacked_devices/graph_ablation.py` | `xgb_fit`, `rewire_degree_preserving`, `random_same_count` |
 | Connection model (E-GraphSAGE) | `4_classify_connections/train_connection_models.py` | `class EdgeGNN`, `train_neural` |
 | Pruning | `5_edge_deployment/compress_models.py` | `prune_model` |
@@ -203,6 +233,20 @@ Random Forest has the highest accuracy but finds only 17% of the hacked devices:
 - For zero-day attacks they do not, and XGBoost is clearly better.
 - The full table, with GCN, GAT, a Decision Tree and Logistic Regression, is in [`3_find_hacked_devices/README.md`](3_find_hacked_devices/README.md).
 
+<p align="center"><img src="figures/zd_graph_ablation.png" width="680"></p>
+
+**Why the graph does not help on zero-day** (`python 2_real_data/check_heterophily.py`): almost every neighbour of a zero-day attacker is a normal victim, and links involving attackers are rare in the test period. A GNN that averages over neighbours therefore dilutes the attacker's own signal.
+
+<p align="center"><img src="figures/zd_heterophily.png" width="620"></p>
+
+**The fix: entropy features** (`2_real_data/add_entropy_features.py`, then `graph_ablation.py --graphs .../node_graphs_entropy.npz`). They raise every model on zero-day; XGBoost reaches **0.848**.
+
+<p align="center"><img src="figures/zd_entropy.png" width="600"></p>
+
+**Hybrid** (`python 3_find_hacked_devices/hybrid_model.py`): XGBoost combined with GraphSAGE or the MLP, using rules fixed before testing. On zero-day, every combination is worse than XGBoost alone.
+
+<p align="center"><img src="figures/zd_hybrid.png" width="860"></p>
+
 <p align="center"><img src="figures/training_curves.png" width="760"></p>
 
 The dot on each curve is the epoch that early stopping keeps (GraphSAGE: epoch 187). Training and validation loss stay close, so there is no overfitting.
@@ -253,6 +297,7 @@ python 6_results/collect_results.py
 python 6_results/confidence.py
 python 6_results/main_figures.py
 python 6_results/extra_figures.py
+python 6_results/zero_day_figures.py      # figures/zd_*.png
 ```
 These only read `results/`, so they run in seconds.
 
@@ -284,6 +329,11 @@ python 8_cross_dataset/cross_dataset_devices.py
 | Random Forest | 0.150 | 0.993 |
 
 Inside one network almost every model looks perfect. On a new network the trees collapse, and MLP and GraphSAGE transfer best.
+
+With the entropy features (`--tag _entropy`), GraphSAGE rises to 0.659 and GCN from 0.271 to 0.529. Stacking XGBoost with the MLP (step 3, hybrid) reaches **0.828**.
+
+<p align="center"><img src="figures/zd_cross_dataset.png" width="620"></p>
+<p align="center"><img src="figures/zd_per_attack.png" width="580"></p>
 
 ### Step 9 - Live monitoring with Grafana ([`9_live_monitoring/`](9_live_monitoring/))
 

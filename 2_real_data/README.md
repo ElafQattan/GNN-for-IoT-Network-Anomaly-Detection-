@@ -9,6 +9,7 @@ We use NF-ToN-IoT-v3: 27.5 million network flows from a smart-city IoT testbed (
 | `check_ttl.py` | Shows that the TTL field alone gives MCC 0.674 (it recognises the attackers' computers), so we remove it | `results/ttl_shortcut.txt` |
 | `build_device_graphs.py` | Cuts the traffic into windows of 50,000 flows; in each window a device is a node and two devices that talked are linked (`--cache`/`--out` for other datasets) | `data_raw/.../node_graphs.npz` |
 | `add_entropy_features.py` | 12 entropy features per device: how its flows spread over destination devices, ports and protocols, compared with its neighbours, and for the whole window | `data_raw/.../node_graphs_entropy.npz` |
+| `check_heterophily.py` | Who the attackers' neighbours are, in the training and the zero-day test period (why the graph does not help on zero-day) | `results/heterophily.csv` |
 | `check_leakage.py` | Leakage audit of the zero-day split: time order, links across windows, exact repeats, same attacker machines, single-feature shortcuts | `results/leakage_audit.txt`, `leakage_audit.csv` |
 
 **What we learned:** 85% of the flows are repeats, so a random train/test split makes results look too good. This is why we test on later traffic (zero-day test, step 3).
