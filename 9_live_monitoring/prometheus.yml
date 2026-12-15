@@ -1,0 +1,8 @@
+# Prometheus reads the detector's metrics every 2 seconds.
+global:
+  scrape_interval: 2s
+  evaluation_interval: 2s
+scrape_configs:
+  - job_name: gnn_detector
+    static_configs:
+      - targets: ["localhost:8000"]
