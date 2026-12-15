@@ -53,4 +53,6 @@ if ($BotZip) {
     Step "8c. cross-dataset test"     @("8_cross_dataset/cross_dataset_devices.py")
 }
 Step "10. ARM export"         @("10_arm_cortex/export_model_c.py")
+# Entropy features + hybrid (need the ports file, see 2_real_data and 3_find_hacked_devices READMEs):
+#   add_entropy_features.py for ToN and BoT, then 3_find_hacked_devices/hybrid_model.py
 # 9 (live monitoring with Grafana) is interactive:  powershell -File 9_live_monitoring/start_monitoring.ps1

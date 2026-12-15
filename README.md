@@ -20,6 +20,7 @@ When an IoT device is hacked, it starts talking to devices it normally ignores. 
 | Do the real links help the GNN? | For known attacks yes (+0.04 to +0.12 vs a rewired graph); for zero-day attacks no |
 | A different network (train ToN-IoT, test BoT-IoT) | **MLP 0.605, GraphSAGE 0.549**; XGBoost falls to 0.394, Random Forest to 0.150 |
 | With entropy features (how each device's traffic is spread) | Zero-day: **XGBoost 0.848** (was 0.733). New network: **GraphSAGE 0.659** (was 0.549), MLP 0.630 |
+| Hybrid (combining models) | Zero-day: no combination beats XGBoost alone (0.848). New network: **XGBoost + MLP stacked 0.828**, XGBoost + GraphSAGE stacked 0.776 |
 | Real traffic: attack connections found (zero-day) | GCN 90.6%, Random Forest 79.3% |
 | Model size after compression | GraphSAGE 40 KB vs Random Forest 85.2 MB |
 | ARM Cortex-M4F (C code) | 23 KB flash, 18 KB RAM; identical to PyTorch on PC (board timing: see step 10) |

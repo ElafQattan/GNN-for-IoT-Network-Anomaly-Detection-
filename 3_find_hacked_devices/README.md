@@ -81,3 +81,36 @@ python 3_find_hacked_devices/graph_ablation.py --tag zd60_entropy --protocols ra
        --gnns sage sep --null-graphs rewired --graphs data_raw/nf-ton-iot-v3/node_graphs_entropy.npz
 ```
 
+## Hybrid: XGBoost + GraphSAGE (`hybrid_model.py`, 4 seeds, MCC)
+
+XGBoost wins zero-day (0.848) and GraphSAGE wins the new network (0.659), so we tried combining them.
+The combination rules were fixed before testing:
+- **mean**: average of the attack probabilities. This was declared the main rule.
+- **max**: flag a device if any model flags it.
+- **stack**: logistic regression on the models' outputs, fitted on validation devices only.
+
+Scenarios:
+- **zeroday**: ToN-IoT, unseen attack types.
+- **newnet**: train on ToN-IoT, test on all of BoT-IoT.
+
+| Model | Zero-day | New network |
+|---|---|---|
+| XGBoost alone | **0.848** | 0.461 |
+| GraphSAGE alone | 0.458 | 0.659 |
+| MLP alone | 0.540 | 0.630 |
+| XGBoost + GraphSAGE (mean, main rule) | 0.625 | 0.653 |
+| XGBoost + GraphSAGE (max) | 0.534 | 0.721 |
+| XGBoost + GraphSAGE (stack) | 0.531 | 0.776 ± 0.106 |
+| XGBoost + MLP (mean) | 0.765 | 0.595 |
+| XGBoost + MLP (stack) | 0.598 | **0.828 ± 0.031** (recall 87%, false alarms 5%) |
+| XGBoost + GraphSAGE + MLP (max) | 0.495 | 0.776 |
+
+- **No single combination wins both scenarios.** The main rule (mean) is worse than XGBoost alone on zero-day and about equal to GraphSAGE on the new network.
+- **On the new network, stacking is the best result so far** (XGBoost + MLP 0.828). The stacker is fitted on ToN-IoT validation devices only; BoT-IoT is never seen in training.
+- **On zero-day, any combination hurts.** XGBoost alone stays best, because the weaker model adds false alarms.
+- **Adding GraphSAGE to the stack does not beat adding the MLP** (0.776 vs 0.828, with a large spread).
+
+```bash
+python 3_find_hacked_devices/hybrid_model.py --seeds 4      # ~3 min, writes results/hybrid_model.csv
+```
+
