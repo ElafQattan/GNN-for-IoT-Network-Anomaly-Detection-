@@ -22,21 +22,11 @@ import pandas as pd
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import matthews_corrcoef
 
-TRAIN, VAL, TEST, UNUSED = 0, 1, 2, -1
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "3_find_hacked_devices"))
+from train_device_models import TRAIN, VAL, TEST, UNUSED, window_parts   # noqa: E402  (the same split as training)
+
 SHORTCUT_MCC = 0.5          # a single feature above this is flagged
-
-
-def zero_day_parts(n_win, offsets, test_start=0.6, seed=0):
-    rng = np.random.default_rng(seed)
-    total = offsets[-1]
-    parts = np.full(n_win, UNUSED)
-    for w in range(n_win):
-        start = offsets[w]
-        if start < 0.6 * total:
-            parts[w] = VAL if rng.random() < 0.25 else TRAIN
-        elif start >= test_start * total:
-            parts[w] = TEST
-    return parts
 
 
 def main():
@@ -51,7 +41,7 @@ def main():
     names = [str(n) for n in d["feature_names"]]
     n_win = len(d["offsets"]) - 1
     offsets = np.arange(n_win + 1) * 50_000
-    parts_w = zero_day_parts(n_win, offsets, args.test_start)
+    parts_w = window_parts(n_win, offsets, "temporal", np.random.default_rng(0), args.test_start)
     part = parts_w[win]
     tr, te_all = part == TRAIN, part == TEST
     seen = set(atk[(part != TEST) & (part != UNUSED) & (y == 1)].tolist())

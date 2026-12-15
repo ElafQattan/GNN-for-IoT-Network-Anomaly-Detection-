@@ -64,6 +64,8 @@ class GNN(nn.Module):
 def window_parts(n_win, offsets_flows, protocol, rng, test_start=0.8):
     if protocol == "random":
         return rng.choice([TRAIN, VAL, TEST], size=n_win, p=[0.6, 0.2, 0.2])
+    # training always uses the first 60% of the traffic; the test may start later (a gap), never earlier
+    assert test_start >= 0.6, "test_start below 0.6 would overlap with the training traffic"
     total = offsets_flows[-1]
     parts = np.full(n_win, UNUSED)
     for w in range(n_win):                     # zero-day test: split by TIME
