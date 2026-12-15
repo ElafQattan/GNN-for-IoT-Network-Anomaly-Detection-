@@ -5,7 +5,7 @@
  *   layer 2: z_i =       b2 + W2_neigh * mean_{j in N(i)} h_j + W2_self * h_i        (64 -> 2)
  *   p_i = softmax(z_i)[attack] = 1 / (1 + exp(z_normal - z_attack))
  * This is exactly PyTorch Geometric's SAGEConv (mean aggregation, root weight), as trained in
- * 3_find_hacked_devices. Weights are int8 with one float scale per matrix (model_weights.h).
+ * 03_find_hacked_devices. Weights are int8 with one float scale per matrix (model_weights.h).
  * Inputs are int8 with one float scale per feature (x = xq * feature_scale).
  *
  * RAM: GNN_MAX_DEVICES * GNN_HIDDEN floats for layer 1 (64 devices -> 16 KB) + the link lists.

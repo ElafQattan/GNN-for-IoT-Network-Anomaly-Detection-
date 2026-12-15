@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "3_find_hacked_devices"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "03_find_hacked_devices"))
 from train_device_models import GNN   # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
