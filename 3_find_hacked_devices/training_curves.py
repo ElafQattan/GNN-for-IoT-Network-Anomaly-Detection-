@@ -21,7 +21,7 @@ offsets = np.concatenate([[0], np.cumsum(np.full(n_win, 50_000))])
 parts = window_parts(n_win, offsets, "temporal", np.random.default_rng(0), test_start=0.6)[win]
 tr, va, te = parts == TRAIN, parts == VAL, parts == TEST
 known = np.isin(d["attack"], np.unique(d["attack"][tr & (y_np == 1)])) & (y_np == 1)
-te = te & ~known                                    # score zero-day attackers only, as in the paper
+te = te & ~known                                    # score zero-day attackers only (devices sending attack types unseen in training)
 mu, sd = X_raw[tr].mean(0), X_raw[tr].std(0) + 1e-6
 x = torch.from_numpy(((X_raw - mu) / sd).astype(np.float32))
 y = torch.from_numpy(y_np)
