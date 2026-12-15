@@ -48,3 +48,35 @@ def train_gnn(model, data, train_mask, epochs=150, lr=0.01):
         loss.backward()                                    # backpropagation
         optimizer.step()                                   # one Adam step
     return model
+
+
+def train_gnn_early_stop(model_cls, x, edge_index, y, fit_mask, val_mask, seed, max_epochs=300, patience=20, lr=0.01):
+    """Early stopping (against overfitting): train on FIT devices, watch the loss on VAL devices,
+    stop after `patience` epochs without improvement and return the best epoch and the history.
+    VAL devices come from the training fold, never from the test fold."""
+    import copy
+    torch.manual_seed(seed)
+    model = model_cls(num_features=x.shape[1])
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=5e-4)
+    counts = np.bincount(y[fit_mask].numpy(), minlength=2)
+    w = torch.tensor([1.0 / c if c > 0 else 0.0 for c in counts], dtype=torch.float)
+    best, best_epoch, best_state, wait, history = float("inf"), 0, None, 0, []
+    for epoch in range(1, max_epochs + 1):
+        model.train()
+        optimizer.zero_grad()
+        F.cross_entropy(model(x, edge_index)[fit_mask], y[fit_mask], weight=w).backward()
+        optimizer.step()
+        model.eval()
+        with torch.no_grad():
+            out = model(x, edge_index)
+            train_loss = F.cross_entropy(out[fit_mask], y[fit_mask], weight=w).item()
+            val_loss = F.cross_entropy(out[val_mask], y[val_mask], weight=w).item()
+        history.append((epoch, train_loss, val_loss))
+        if val_loss < best - 1e-4:
+            best, best_epoch, best_state, wait = val_loss, epoch, copy.deepcopy(model.state_dict()), 0
+        else:
+            wait += 1
+            if wait >= patience:
+                break
+    model.load_state_dict(best_state)
+    return model, best_epoch, history

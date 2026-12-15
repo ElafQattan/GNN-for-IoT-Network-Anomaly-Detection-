@@ -5,14 +5,31 @@ A small network we built ourselves, where we know which devices are hacked. It a
 | File | What it does | Output |
 |---|---|---|
 | `build_network.py` | Builds 100 devices and 200 links with NetworkX; 15 devices are hacked and linked more to each other | `data/synthetic/*.npy` |
-| `models.py` | The two GNNs (GCN, GAT) and the training function | - |
-| `train_and_compare.py` | GCN and GAT against Random Forest and SVM, 5-fold cross-validation x 5 | `results/synthetic_results.csv` |
+| `models.py` | The two GNNs (GCN, GAT), fixed-epoch training and training with early stopping | - |
+| `train_and_compare.py` | GCN and GAT (with early stopping) against Random Forest and SVM, 5-fold cross-validation x 5 | `results/synthetic_results.csv`, `synthetic_curves.csv`, `synthetic_predictions.csv` |
 | `synthetic_figures.py` | The network, the training curves and the confusion matrices | `figures/synthetic_*.png` |
 
-**Result:** GAT 94.8% accuracy, GCN 93.6%, Random Forest 83.0%, SVM 71.8%. Without the links, GAT falls to 71.2%: the links are what helps.
+**Result (MCC, mean of 25 folds):**
+
+| Model | MCC | Recall | Accuracy |
+|---|---|---|---|
+| GAT | 0.812 | 92% | 94.0% |
+| GCN | 0.769 | 85% | 93.4% |
+| SVM | 0.162 | 43% | 71.8% |
+| Random Forest | 0.030 | 5% | 83.0% |
+| GAT without the links | 0.207 | 60% | 65.2% |
+
+Without the links GAT falls to MCC 0.207, so the links are what helps.
+
+**Overfitting fix.** The first version trained a fixed 150 epochs. At epoch 150 GAT had a training loss of 0.098 and a validation loss of 0.339: it was overfitting. Now 20% of every training fold is held out:
+- Training stops when the loss on these held-out devices has not improved for 20 epochs.
+- The model is then retrained on the whole training fold for that many epochs.
+- The test fold is never used for any of these choices.
+
+At the kept epoch the losses are close: GAT 0.111 vs 0.182 (epoch 48 on average), GCN 0.100 vs 0.169 (epoch 95). The old results stay in `results/synthetic_results_fixed150.csv` (GAT MCC 0.829). The difference is well within the spread between folds.
 
 ```bash
 python 1_synthetic_network/build_network.py
-python 1_synthetic_network/train_and_compare.py      # about 1 minute
+python 1_synthetic_network/train_and_compare.py      # about 2 minutes
 python 1_synthetic_network/synthetic_figures.py
 ```

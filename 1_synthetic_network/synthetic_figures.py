@@ -74,82 +74,40 @@ for j, (ax, n) in enumerate(zip(axes, names), start=1):
 axes[0].legend(fontsize=7.5)
 save(fig, "synthetic_features")
 
-# 3. training curves (mean of 10 folds) + epoch table
-hist_all = {}
-for name, cls in (("GCN", GCN), ("GAT", GAT)):
-    H = []
-    for fold, (tr, va) in enumerate(RepeatedStratifiedKFold(n_splits=5, n_repeats=2, random_state=7).split(X_raw, y)):
-        Xs = StandardScaler().fit(X_raw[tr]).transform(X_raw)
-        dd = Data(x=torch.tensor(Xs, dtype=torch.float), edge_index=ei, y=torch.tensor(y, dtype=torch.long))
-        m_tr = torch.zeros(len(y), dtype=torch.bool); m_tr[tr] = True
-        m_va = torch.zeros(len(y), dtype=torch.bool); m_va[va] = True
-        torch.manual_seed(fold)
-        m = cls(num_features=Xs.shape[1])
-        opt = torch.optim.Adam(m.parameters(), lr=0.01, weight_decay=5e-4)
-        w = torch.tensor([1 / (~anom[tr]).sum(), 1 / anom[tr].sum()], dtype=torch.float)
-        hist = []
-        for ep in range(150):
-            m.train()
-            opt.zero_grad()
-            loss = F.cross_entropy(m(dd.x, dd.edge_index)[m_tr], dd.y[m_tr], weight=w)
-            loss.backward()
-            opt.step()
-            m.eval()
-            with torch.no_grad():
-                out = m(dd.x, dd.edge_index)
-                vl = F.cross_entropy(out[m_va], dd.y[m_va], weight=w).item()
-                pr = out.argmax(1).numpy()
-            hist.append((loss.item(), vl, (pr[va] == y[va]).mean(), f1_score(y[va], pr[va], zero_division=0)))
-        H.append(hist)
-    hist_all[name] = np.array(H).mean(0)
+# 3. training curves with early stopping (from train_and_compare.py: results/synthetic_curves.csv)
+res = pd.read_csv(os.path.join("results", "synthetic_results.csv"))
+cur = pd.read_csv(os.path.join("results", "synthetic_curves.csv"))
 fig, axes = plt.subplots(1, 2, figsize=(9, 2.8), sharey=True)
-for ax, (name, h) in zip(axes, hist_all.items()):
-    ep = np.arange(1, 151)
-    ax.plot(ep, h[:, 0], color=INK2, lw=1.5, label="training loss")
-    ax.plot(ep, h[:, 1], color=BLUE, lw=1.5, label="validation loss")
-    ax2 = ax.twinx()
-    ax2.plot(ep, h[:, 2], color=GREEN, lw=1.5, label="validation accuracy")
-    ax2.set_ylim(0.5, 1.02)
-    ax2.grid(False)
-    ax2.spines["right"].set_visible(True)
-    ax2.set_ylabel("Validation accuracy", color=GREEN) if name == "GAT" else ax2.set_yticklabels([])
-    ax.set_title(f"{name} (mean of 10 folds)", loc="left", fontsize=9)
+OUT_NUMBERS["syn_epochs"] = []
+for ax, name in zip(axes, ("GCN", "GAT")):
+    g = res[res.model == name]
+    f0 = int(g.iloc[(g.best_epoch - g.best_epoch.median()).abs().argsort().iloc[0]].fold)   # a typical fold
+    c = cur[(cur.model == name) & (cur.fold == f0)]
+    ke = int(g[g.fold == f0].best_epoch.iloc[0])
+    ax.plot(c.epoch, c.train_loss, color=INK2, lw=1.5, label="training loss")
+    ax.plot(c.epoch, c.val_loss, color=BLUE, lw=1.5, label="validation loss")
+    ax.axvline(ke, color=ORANGE, lw=1.2, ls="--", label=f"epoch kept ({ke})")
+    ax.axvspan(ke, c.epoch.max(), color=GREY, alpha=0.12, lw=0)
+    ax.set_title(f"{name}, fold {f0}: early stopping", loc="left", fontsize=9)
     ax.set_xlabel("Epoch")
+    ax.legend(loc="upper right", fontsize=8)
+    OUT_NUMBERS["syn_epochs"].append([name, r(g.best_epoch.mean(), 1), r(g.train_loss_at_best.mean()),
+                                      r(g.val_loss_at_best.mean())])
 axes[0].set_ylabel("Weighted cross-entropy")
-h1, l1 = axes[0].get_legend_handles_labels()
-fig.legend(h1 + [plt.Line2D([], [], color=GREEN)], l1 + ["validation accuracy"], ncol=3, loc="upper center",
-           bbox_to_anchor=(0.5, 1.07), fontsize=8)
 save(fig, "synthetic_curves")
-OUT_NUMBERS["syn_epochs"] = [[name, e, r(h[e - 1, 0]), r(h[e - 1, 1]), f"{h[e - 1, 2] * 100:.0f}%"]
-                   for name, h in hist_all.items() for e in (1, 10, 25, 50, 100, 150)]
 
-# 4. confusion matrices (5-fold, every device predicted once)
-preds = {k: np.zeros(len(y), dtype=int) for k in ("GAT", "GCN", "Random Forest", "SVM")}
-for fold, (tr, te) in enumerate(StratifiedKFold(5, shuffle=True, random_state=42).split(X_raw, y)):
-    Xs = StandardScaler().fit(X_raw[tr]).transform(X_raw)
-    dd = Data(x=torch.tensor(Xs, dtype=torch.float), edge_index=ei, y=torch.tensor(y, dtype=torch.long))
-    mk = torch.zeros(len(y), dtype=torch.bool); mk[tr] = True
-    w = torch.tensor([1 / (~anom[tr]).sum(), 1 / anom[tr].sum()], dtype=torch.float)
-    for name, cls in (("GAT", GAT), ("GCN", GCN)):
-        torch.manual_seed(fold)
-        m = cls(num_features=Xs.shape[1])
-        opt = torch.optim.Adam(m.parameters(), lr=0.01, weight_decay=5e-4)
-        for _ in range(150):
-            m.train()
-            opt.zero_grad()
-            F.cross_entropy(m(dd.x, dd.edge_index)[mk], dd.y[mk], weight=w).backward()
-            opt.step()
-        m.eval()
-        with torch.no_grad():
-            preds[name][te] = m(dd.x, dd.edge_index).argmax(1).numpy()[te]
-    preds["Random Forest"][te] = RandomForestClassifier(200, class_weight="balanced", random_state=fold).fit(
-        Xs[tr], y[tr]).predict(Xs[te])
-    preds["SVM"][te] = SVC(class_weight="balanced", random_state=fold).fit(Xs[tr], y[tr]).predict(Xs[te])
+# 4. confusion matrices (first 5-fold repeat: every device predicted exactly once)
+pr = pd.read_csv(os.path.join("results", "synthetic_predictions.csv"))
+pr = pr[pr.fold < 5]
+preds = {}
+for name, key in (("GAT", "GAT"), ("GCN", "GCN"), ("Random Forest", "Random Forest"), ("SVM", "SVM (RBF)")):
+    q = pr[pr.model == key].sort_values("node")
+    preds[name] = q.pred.to_numpy()
 cmap = matplotlib.colors.LinearSegmentedColormap.from_list("b", ["#f4f8fd", "#86b6ef", "#1c5cab"])
 fig, axes = plt.subplots(1, 4, figsize=(9.5, 2.5), sharey=True)
 OUT_NUMBERS["syn_cm"] = {}
 for ax, (name, p) in zip(axes, preds.items()):
-    cm = confusion_matrix(y, p)
+    cm = confusion_matrix(y[np.sort(pr[pr.model == 'GAT'].node.unique())], p)
     OUT_NUMBERS["syn_cm"][name] = cm.tolist()
     ax.imshow(cm, cmap=cmap, vmin=0, vmax=len(y))
     for (i, j), v in np.ndenumerate(cm):
@@ -175,7 +133,7 @@ mask = torch.zeros(len(y), dtype=torch.bool); mask[tr] = True
 gat = GAT(num_features=X.shape[1])
 opt = torch.optim.Adam(gat.parameters(), lr=0.01, weight_decay=5e-4)
 w = torch.tensor([1 / (~anom[tr]).sum(), 1 / anom[tr].sum()], dtype=torch.float)
-for _ in range(150):
+for _ in range(int(res[res.model == "GAT"].best_epoch.median())):   # epochs chosen by early stopping
     gat.train()
     opt.zero_grad()
     F.cross_entropy(gat(data.x, data.edge_index)[mask], data.y[mask], weight=w).backward()
@@ -210,6 +168,6 @@ a2.legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2)
 a2.grid(axis="x", visible=False)
 save(fig, "synthetic_message")
 
-print("loss and validation accuracy per epoch (mean of 10 folds):")
+print("early stopping (mean over folds):")
 for row in OUT_NUMBERS["syn_epochs"]:
-    print("  %-4s epoch %3d   train loss %.3f   validation loss %.3f   validation accuracy %s" % tuple(row))
+    print("  %-4s epoch kept %5.1f   train loss %.3f   validation loss %.3f" % tuple(row))
