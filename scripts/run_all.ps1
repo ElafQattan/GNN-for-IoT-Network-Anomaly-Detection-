@@ -1,7 +1,7 @@
 # run_all.ps1 - every step of the README, folder by folder and with the settings we used.
 # Run from the repository root:   powershell -File scripts\run_all.ps1 -Zip path\to\NF-ToN-IoT-v3.zip
 # Steps 2, 4 and 5a take hours on a laptop CPU; the results of our runs are already in results/.
-param([Parameter(Mandatory = $true)][string]$Zip, [string]$TfPython = "python")
+param([Parameter(Mandatory = $true)][string]$Zip, [string]$TfPython = "python", [string]$BotZip = "")
 $ErrorActionPreference = "Stop"
 function Step($name, $cmd) { Write-Host "`n=== $name ===" ; & python @cmd ; if ($LASTEXITCODE) { throw "failed: $name" } }
 
@@ -17,10 +17,13 @@ Step "2a. prepare the dataset"  @("2_real_data/prepare_dataset.py", $Zip)
 Step "2b. data check"          @("2_real_data/check_data.py", $Zip)
 Step "2c. TTL check"           @("2_real_data/check_ttl.py")
 Step "2d. device graphs"        @("2_real_data/build_device_graphs.py")
+Step "2e. leakage audit"        @("2_real_data/check_leakage.py")
 
 Step "3a. devices, known attacks"  @("3_find_hacked_devices/train_device_models.py", "--protocols", "random", "--tag", "known")
 Step "3b. devices, zero-day"       @("3_find_hacked_devices/train_device_models.py", "--protocols", "temporal", "--test-start", "0.6", "--unseen-only", "--tag", "zd60")
 Step "3c. training curves"          @("3_find_hacked_devices/training_curves.py")
+Step "3d. graph ablation + XGBoost" @("3_find_hacked_devices/graph_ablation.py", "--tag", "zd60", "--protocols", "random", "temporal", "--test-start", "0.6", "--unseen-only")
+Step "3e. without shortcut candidates" @("3_find_hacked_devices/graph_ablation.py", "--tag", "zd60_noshortcut", "--protocols", "temporal", "--test-start", "0.6", "--unseen-only", "--null-graphs", "--drop-features", "RETRANSMITTED_OUT_BYTES", "RETRANSMITTED_OUT_PKTS", "RETRANSMITTED_IN_BYTES", "RETRANSMITTED_IN_PKTS", "DNS_TTL_ANSWER", "ICMP_TYPE", "ICMP_IPV4_TYPE")
 
 Step "4a. connections, known: RF, RF+graph, MLP, GraphSAGE" (@("4_classify_connections/train_connection_models.py", "--protocols", "random", "--seeds", "4", "--tag", "no_ttl_random_long") + $train + $noTtl)
 Step "4b. connections, known: SVM, LR" (@("4_classify_connections/train_connection_models.py", "--protocols", "random", "--seeds", "4", "--models", "SVM (linear)", "Logistic Regression", "--tag", "real_linear") + $train + $noTtl)
@@ -37,9 +40,17 @@ Step "5c. gateway"          @("5_edge_deployment/gateway_simulation.py", "--test
 
 Step "6a. collect results"   @("6_results/collect_results.py")
 Step "6b. confidence"        @("6_results/confidence.py")
-Step "6c. paper figures"     @("6_results/paper_figures.py")
+Step "6c. main figures"     @("6_results/main_figures.py")
 Step "6d. result figures"    @("6_results/extra_figures.py")
 Step "7. Neo4j export"       @("7_neo4j/export_to_neo4j.py")
 Step "5d. demo model"        @("5_edge_deployment/train_demo_model.py")
 Step "5e. demo window"       @("5_edge_deployment/make_demo_window.py")
 Step "5f. demo"              @("5_edge_deployment/demo.py")
+
+if ($BotZip) {
+    Step "8a. prepare NF-BoT-IoT-v3"   @("2_real_data/prepare_dataset.py", $BotZip, "data_raw/nf-bot-iot-v3/nf_bot_iot_v3_cache.npz")
+    Step "8b. BoT-IoT device graphs"  @("2_real_data/build_device_graphs.py", "--cache", "data_raw/nf-bot-iot-v3/nf_bot_iot_v3_cache.npz", "--out", "data_raw/nf-bot-iot-v3/node_graphs.npz")
+    Step "8c. cross-dataset test"     @("8_cross_dataset/cross_dataset_devices.py")
+}
+Step "10. ARM export"         @("10_arm_cortex/export_model_c.py")
+# 9 (live monitoring with Grafana) is interactive:  powershell -File 9_live_monitoring/start_monitoring.ps1

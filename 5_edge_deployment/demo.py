@@ -23,7 +23,7 @@ with torch.no_grad():
     p = torch.softmax(model(x, ei), 1)[:, 1].numpy()   # attack probability per device
 ms = (time.perf_counter() - t0) * 1000
 
-# as in the paper, devices sending an attack type already seen in training stay in the graph but are not scored
+# as in step 3, devices sending an attack type already seen in training stay in the graph but are not scored
 s = ex["scored"]
 flag = (p >= 0.5) & s
 zd = (y == 1) & s

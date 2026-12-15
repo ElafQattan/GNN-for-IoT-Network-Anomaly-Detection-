@@ -546,7 +546,7 @@ def main():
         print(f"{protocol:<10}{model:<26}{cells}")
 
     print("\n" + "=" * 100)
-    print("GRAPH GAIN (E-GNN minus MLP, same features) - the paper's key comparison")
+    print("GRAPH GAIN (E-GNN minus MLP, same features) - does the graph help the same network?")
     print("=" * 100)
     have = set(summary.index.get_level_values(1))
     needed = {"E-GNN (graph)", "MLP (no graph)", "RF + graph features", "Random Forest"}
