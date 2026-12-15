@@ -55,8 +55,9 @@ def main():
             total += len(df)
             if args.fraction < 1.0:
                 df = df[rng.random(len(df)) < args.fraction]
+            # bytes-per-second of a zero-length flow is infinite in some files (BoT-IoT): treat like missing
             parts["X"].append(df[feature_cols].apply(pd.to_numeric, errors="coerce")
-                              .fillna(0).to_numpy(np.float32))
+                              .replace([np.inf, -np.inf], np.nan).fillna(0).to_numpy(np.float32))
             parts["y"].append(df[LABEL_COL].to_numpy(np.int8))
             parts["attack"].append(df[ATTACK_COL].astype(str).str.strip().to_numpy())
             parts["src"].append(ip_to_uint32(df[SRC_COL]))

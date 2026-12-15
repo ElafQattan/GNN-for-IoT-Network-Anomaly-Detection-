@@ -1,3 +1,4 @@
+import argparse
 import os
 import sys
 import numpy as np
@@ -14,7 +15,11 @@ OUT = os.path.join("data_raw", "nf-ton-iot-v3", "node_graphs.npz")
 
 
 def main():
-    d = load_cache(DEFAULT_OUT)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cache", default=DEFAULT_OUT, help="flow cache from prepare_dataset.py")
+    ap.add_argument("--out", default=OUT, help="where to save the device graphs")
+    args = ap.parse_args()
+    d = load_cache(args.cache)
     feat = [str(f) for f in d["feature_names"]]
     keep = [i for i, f in enumerate(feat) if f not in DROP]
     Xf = np.log1p(np.clip(d["X"][:, keep], 0, None)).astype(np.float32)
@@ -58,8 +63,8 @@ def main():
                edge_dst=np.concatenate(e_dst), edge_window=np.concatenate(e_win), offsets=np.array(offsets),
                t_start=np.array(starts), t_end=np.array(ends), feature_names=np.array(names),
                attack_names=d["attack_names"])
-    np.savez(OUT, **out)
-    print(f"{OUT}: {len(out['y']):,} devices in {len(starts)} windows, {out['X'].shape[1]} features, "
+    np.savez(args.out, **out)
+    print(f"{args.out}: {len(out['y']):,} devices in {len(starts)} windows, {out['X'].shape[1]} features, "
           f"{out['y'].mean():.2%} attack-sending, {len(out['edge_src']):,} links")
 
 
