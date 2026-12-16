@@ -38,3 +38,14 @@ On Linux or macOS, start `prometheus --config.file=09_live_monitoring/prometheus
 **Scope.** This workflow replays recorded traffic in time order; it should not be described as a live production-network capture. The dashboard's known labels allow replay-time alert and false-alarm summaries.
 
 **Artifacts.** Dashboard configuration stays under `grafana/` and generated alert CSVs use the existing shared `results/` location. No monitoring code or configuration is changed here.
+
+
+## Methodology hand-off
+
+- **Input:** model predictions and the traffic/replay stream supported by the existing implementation.
+- **Processing:** run the monitoring workflow and inspect the displayed detections and telemetry.
+- **Evidence:** use the screenshots, logs, and result files referenced above to document what the dashboard demonstrates.
+- **Scope:** the current workflow replays recorded traffic; describe it as replay-based monitoring rather than a live packet capture unless the implementation is changed and validated.
+- **Related stage:** [ARM Cortex deployment](../10_arm_cortex/README.md) documents the embedded inference path.
+
+Existing scripts and output paths are unchanged.
