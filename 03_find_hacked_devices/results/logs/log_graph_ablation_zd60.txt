@@ -1,0 +1,70 @@
+seed 0: null graphs built in 34s (rewired keeps 53.9% of real links, random 2.5%)
+  random seed 0: done (20,355 test devices, 2.1% attacking)
+  temporal seed 0: done (20,397 test devices, 1.4% attacking)
+seed 1: null graphs built in 34s (rewired keeps 53.7% of real links, random 2.5%)
+  random seed 1: done (7,083 test devices, 4.7% attacking)
+  temporal seed 1: done (20,397 test devices, 1.4% attacking)
+seed 2: null graphs built in 48s (rewired keeps 54.0% of real links, random 2.5%)
+  random seed 2: done (14,864 test devices, 2.4% attacking)
+  temporal seed 2: done (20,397 test devices, 1.4% attacking)
+seed 3: null graphs built in 23s (rewired keeps 53.8% of real links, random 2.5%)
+  random seed 3: done (12,499 test devices, 2.6% attacking)
+  temporal seed 3: done (20,397 test devices, 1.4% attacking)
+
+=== random split (mean +/- std over 4 seeds) ===
+                                    mcc        recall           fpr        pr_auc        roc_auc        macro_f1        train_s         infer_us_per_device       
+                                   mean    std   mean    std   mean    std   mean    std    mean    std     mean    std    mean     std                mean    std
+model                    graph                                                                                                                                    
+Decision Tree            none     0.855  0.016  0.919  0.008  0.007  0.005  0.846  0.006   0.958  0.003    0.926  0.009   0.881   0.549               0.175  0.069
+GAT                      random   0.672  0.057  0.961  0.007  0.033  0.020  0.766  0.079   0.987  0.003    0.814  0.037  50.797  23.401               0.880  0.304
+                         real     0.627  0.068  0.963  0.020  0.044  0.030  0.774  0.054   0.991  0.003    0.784  0.047  50.033  24.786               1.445  0.337
+                         rewired  0.509  0.057  0.943  0.017  0.073  0.043  0.572  0.070   0.977  0.012    0.707  0.043  48.566  26.167               1.389  0.327
+GCN                      random   0.589  0.039  0.949  0.015  0.049  0.030  0.724  0.038   0.987  0.005    0.761  0.028  39.085  14.853               0.521  0.134
+                         real     0.622  0.020  0.964  0.013  0.042  0.022  0.817  0.025   0.989  0.003    0.782  0.015  50.563  13.984               0.624  0.221
+                         rewired  0.509  0.019  0.945  0.025  0.070  0.035  0.653  0.040   0.977  0.004    0.707  0.018  48.846  12.469               0.693  0.083
+GraphSAGE                random   0.733  0.078  0.962  0.013  0.022  0.008  0.883  0.067   0.996  0.002    0.852  0.047  13.588   6.303               0.441  0.097
+                         real     0.809  0.023  0.979  0.006  0.014  0.006  0.964  0.006   0.999  0.000    0.897  0.014  14.594   3.227               0.449  0.064
+                         rewired  0.766  0.020  0.972  0.006  0.018  0.006  0.932  0.015   0.998  0.001    0.872  0.011  13.874   3.489               0.410  0.032
+Logistic Regression      none     0.774  0.016  0.974  0.006  0.018  0.009  0.894  0.025   0.995  0.002    0.877  0.010   1.023   0.575               0.535  0.271
+MLP                      none     0.801  0.029  0.980  0.007  0.015  0.006  0.937  0.023   0.998  0.001    0.892  0.017  13.653   8.052               0.071  0.035
+Random Forest            none     0.914  0.006  0.883  0.019  0.001  0.001  0.975  0.002   0.997  0.002    0.957  0.003   1.614   0.862               3.080  1.118
+XGBoost                  none     0.916  0.013  0.944  0.007  0.004  0.002  0.977  0.005   0.999  0.000    0.958  0.006   2.382   1.087               0.777  0.400
+XGBoost + neighbour mean real     0.927  0.008  0.949  0.008  0.003  0.002  0.983  0.002   0.999  0.000    0.964  0.004   3.324   1.412               0.784  0.499
+
+Paired difference in MCC, real graph minus null graph (same seeds):
+  GCN       real - rewired: +0.113 +/- 0.014  (t = 16.04, p = 0.001)
+  GCN       real - random : +0.033 +/- 0.023  (t = 2.87, p = 0.064)
+  GAT       real - rewired: +0.118 +/- 0.020  (t = 11.87, p = 0.001)
+  GAT       real - random : -0.045 +/- 0.025  (t = -3.56, p = 0.038)
+  GraphSAGE real - rewired: +0.043 +/- 0.017  (t = 5.23, p = 0.014)
+  GraphSAGE real - random : +0.076 +/- 0.069  (t = 2.19, p = 0.116)
+
+=== temporal split (mean +/- std over 4 seeds) ===
+                                    mcc        recall           fpr        pr_auc        roc_auc        macro_f1        train_s         infer_us_per_device       
+                                   mean    std   mean    std   mean    std   mean    std    mean    std     mean    std    mean     std                mean    std
+model                    graph                                                                                                                                    
+Decision Tree            none     0.522  0.018  0.593  0.066  0.009  0.003  0.385  0.071   0.793  0.032    0.758  0.010   0.740   0.260               0.141  0.031
+GAT                      random   0.423  0.019  0.682  0.066  0.025  0.006  0.261  0.025   0.876  0.018    0.689  0.016  37.876   5.314               0.954  0.467
+                         real     0.269  0.093  0.658  0.061  0.072  0.031  0.130  0.081   0.885  0.023    0.588  0.061  43.880  26.977               1.054  0.397
+                         rewired  0.197  0.039  0.608  0.112  0.099  0.044  0.077  0.040   0.852  0.042    0.545  0.030  47.504  24.892               0.890  0.357
+GCN                      random   0.385  0.012  0.711  0.034  0.034  0.005  0.325  0.051   0.866  0.012    0.660  0.010  38.855   9.665               0.488  0.136
+                         real     0.261  0.024  0.619  0.066  0.058  0.009  0.252  0.067   0.811  0.072    0.589  0.012  41.137  21.342               0.660  0.285
+                         rewired  0.255  0.029  0.656  0.060  0.069  0.012  0.173  0.015   0.790  0.049    0.579  0.016  41.621  10.700               0.487  0.216
+GraphSAGE                random   0.512  0.055  0.704  0.053  0.017  0.007  0.454  0.117   0.851  0.028    0.742  0.037  12.947   2.569               0.423  0.129
+                         real     0.441  0.052  0.699  0.038  0.024  0.007  0.296  0.173   0.868  0.034    0.699  0.032  16.990   7.885               0.582  0.343
+                         rewired  0.445  0.035  0.722  0.018  0.025  0.006  0.307  0.182   0.861  0.023    0.699  0.023  18.411   6.820               0.410  0.116
+Logistic Regression      none     0.427  0.035  0.700  0.039  0.026  0.003  0.185  0.047   0.911  0.025    0.690  0.019   0.583   0.070               0.595  0.168
+MLP                      none     0.478  0.027  0.702  0.080  0.019  0.003  0.459  0.101   0.881  0.030    0.722  0.010  10.786   4.677               0.066  0.024
+Random Forest            none     0.372  0.196  0.168  0.153  0.000  0.000  0.731  0.021   0.982  0.006    0.631  0.111   0.942   0.155               2.356  0.256
+XGBoost                  none     0.733  0.045  0.664  0.027  0.002  0.001  0.790  0.021   0.986  0.002    0.864  0.022   2.159   0.947               0.645  0.135
+XGBoost + neighbour mean real     0.764  0.021  0.649  0.031  0.001  0.001  0.813  0.005   0.990  0.002    0.876  0.010   2.869   0.380               0.614  0.139
+
+Paired difference in MCC, real graph minus null graph (same seeds):
+  GCN       real - rewired: +0.006 +/- 0.025  (t = 0.51, p = 0.644)
+  GCN       real - random : -0.124 +/- 0.030  (t = -8.32, p = 0.004)
+  GAT       real - rewired: +0.072 +/- 0.109  (t = 1.32, p = 0.277)
+  GAT       real - random : -0.153 +/- 0.112  (t = -2.74, p = 0.071)
+  GraphSAGE real - rewired: -0.004 +/- 0.018  (t = -0.43, p = 0.699)
+  GraphSAGE real - random : -0.070 +/- 0.052  (t = -2.71, p = 0.073)
+
+Saved: results/graph_ablation_abl_zd60.csv, results/graph_ablation_abl_zd60_rewiring.csv

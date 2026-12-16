@@ -1,0 +1,76 @@
+Dropped features: ['MIN_TTL', 'MAX_TTL']
+Loaded 27,520,260 flows x 44 features | attack share 0.390
+
+=== protocol=random  seed=0 ===
+  windows=551  test flows=5,501,985  test attack share=0.390
+  training SVM (linear)...
+  training Logistic Regression...
+
+=== protocol=random  seed=1 ===
+  windows=551  test flows=5,507,269  test attack share=0.390
+  training SVM (linear)...
+  training Logistic Regression...
+
+=== protocol=random  seed=2 ===
+  windows=551  test flows=5,507,292  test attack share=0.390
+  training SVM (linear)...
+  training Logistic Regression...
+
+=== protocol=random  seed=3 ===
+  windows=551  test flows=5,502,624  test attack share=0.390
+  training SVM (linear)...
+  training Logistic Regression...
+
+=== protocol=temporal  seed=0 ===
+  windows=442  test flows=5,504,052  test attack share=0.548
+  training SVM (linear)...
+  training Logistic Regression...
+
+=== protocol=temporal  seed=1 ===
+  windows=442  test flows=5,504,052  test attack share=0.548
+  training SVM (linear)...
+  training Logistic Regression...
+
+=== protocol=temporal  seed=2 ===
+  windows=442  test flows=5,504,052  test attack share=0.548
+  training SVM (linear)...
+  training Logistic Regression...
+
+=== protocol=temporal  seed=3 ===
+  windows=442  test flows=5,504,052  test attack share=0.548
+  training SVM (linear)...
+  training Logistic Regression...
+
+====================================================================================================
+TEST RESULTS (mean +/- std; seeds per protocol: {'random': 4, 'temporal': 4})
+====================================================================================================
+Protocol  Model                                 Acc         BalAcc           Prec         Recall             F1            MCC        ROC-AUC         PR-AUC
+random    SVM (linear)                 0.884+/-0.00   0.878+/-0.00   0.854+/-0.00   0.849+/-0.00   0.851+/-0.00   0.757+/-0.00   0.943+/-0.00   0.896+/-0.00
+random    Logistic Regression          0.882+/-0.00   0.876+/-0.00   0.850+/-0.00   0.848+/-0.00   0.849+/-0.00   0.753+/-0.00   0.946+/-0.00   0.904+/-0.00
+temporal  SVM (linear)                 0.789+/-0.04   0.797+/-0.04   0.878+/-0.01   0.714+/-0.08   0.786+/-0.05   0.597+/-0.07   0.909+/-0.00   0.864+/-0.01
+temporal  Logistic Regression          0.813+/-0.03   0.819+/-0.03   0.881+/-0.01   0.762+/-0.05   0.817+/-0.03   0.636+/-0.05   0.908+/-0.00   0.862+/-0.01
+
+====================================================================================================
+GRAPH GAIN (E-GNN minus MLP, same features) - the paper's key comparison
+====================================================================================================
+
+====================================================================================================
+PER-CLASS DETECTION RATE (test set, mean over seeds)  * = class absent from training
+====================================================================================================
+  random    Backdoor        test=    40,450  Logistic Regression=0.967  SVM (linear)=0.966  
+  random    Benign          test= 3,358,049  Logistic Regression=0.905  SVM (linear)=0.907  
+  random    ddos            test=   827,369  Logistic Regression=0.942  SVM (linear)=0.940  
+  random    dos             test=    40,547  Logistic Regression=0.815  SVM (linear)=0.851  
+  random    injection       test=    76,101  Logistic Regression=0.895  SVM (linear)=0.901  
+  random    mitm            test=     1,226  Logistic Regression=0.290  SVM (linear)=0.331  
+  random    password        test=   318,970  Logistic Regression=0.946  SVM (linear)=0.943  
+  random    ransomware      test=       872  Logistic Regression=0.630  SVM (linear)=0.652  
+  random    scanning        test=   271,690  Logistic Regression=0.196  SVM (linear)=0.184  
+  random    xss             test=   566,711  Logistic Regression=0.956  SVM (linear)=0.967  
+  temporal  Backdoor*       test=   203,384  Logistic Regression=0.986  SVM (linear)=0.976  
+  temporal  Benign          test= 2,487,568  Logistic Regression=0.876  SVM (linear)=0.881  
+  temporal  mitm*           test=     6,013  Logistic Regression=0.272  SVM (linear)=0.269  
+  temporal  ransomware*     test=     3,971  Logistic Regression=0.715  SVM (linear)=0.707  
+  temporal  xss*            test= 2,803,116  Logistic Regression=0.747  SVM (linear)=0.696  
+
+Saved: results\nf_ton_iot_v3_results_real_linear.csv, results\nf_ton_iot_v3_per_class_real_linear.csv

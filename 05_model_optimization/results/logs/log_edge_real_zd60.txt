@@ -1,0 +1,43 @@
+C:\Users\elafb\Documents\GitHub\gnn-iot-intrusion-detection\gnn_env\lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+E-GNN: training...
+    epoch 01 | train 0.4133 | val 0.3150 | 48s
+    epoch 02 | train 0.2718 | val 0.2676 | 52s
+    epoch 03 | train 0.2436 | val 0.2766 | 46s
+    epoch 04 | train 0.2289 | val 0.2562 | 50s
+    epoch 05 | train 0.2244 | val 0.3293 | 50s
+    epoch 06 | train 0.2039 | val 0.2397 | 51s
+    epoch 07 | train 0.2081 | val 0.2496 | 50s
+    epoch 08 | train 0.1934 | val 0.2231 | 51s
+    epoch 09 | train 0.1875 | val 0.2463 | 53s
+    epoch 10 | train 0.1758 | val 0.2254 | 53s
+    epoch 11 | train 0.1744 | val 0.2262 | 53s
+    epoch 12 | train 0.1748 | val 0.2570 | 53s
+    epoch 13 | train 0.1469 | val 0.2378 | 52s
+  E-GNN dense FP32: {'variant': 'dense FP32', 'model': 'E-GNN (graph)', 'mcc': 0.5834594500234515, 'bytes': 176904, 'flows_per_s': 386225.9766366969}
+  E-GNN INT8: {'variant': 'INT8', 'model': 'E-GNN (graph)', 'mcc': 0.5822549330797054, 'bytes': 122838, 'flows_per_s': 530854.8780922854}
+  E-GNN pruned 50%: {'variant': 'pruned 50%', 'model': 'E-GNN (graph)', 'mcc': 0.5881274990356944, 'bytes': 133000, 'flows_per_s': 546747.2747059849}
+  E-GNN pruned 50% + INT8: {'variant': 'pruned 50% + INT8', 'model': 'E-GNN (graph)', 'mcc': 0.5838738807360069, 'bytes': 67140, 'flows_per_s': 517385.3373114627}
+  E-GNN pruned 70%: {'variant': 'pruned 70%', 'model': 'E-GNN (graph)', 'mcc': 0.6604610885132222, 'bytes': 80314, 'flows_per_s': 499399.7714081241}
+  E-GNN pruned 70% + INT8: {'variant': 'pruned 70% + INT8', 'model': 'E-GNN (graph)', 'mcc': 0.661125509754021, 'bytes': 40830, 'flows_per_s': 569758.1057551438}
+  E-GNN pruned 90%: {'variant': 'pruned 90%', 'model': 'E-GNN (graph)', 'mcc': 0.5493473601838168, 'bytes': 27628, 'flows_per_s': 524638.0522199898}
+  E-GNN pruned 90% + INT8: {'variant': 'pruned 90% + INT8', 'model': 'E-GNN (graph)', 'mcc': 0.5496822847822473, 'bytes': 14487, 'flows_per_s': 536952.075326541}
+  RF 100 trees, depth full: MCC 0.759, 89.4 MB
+  RF 25 trees, depth full: MCC 0.776, 22.3 MB
+  RF 25 trees, depth 12: MCC 0.764, 3.3 MB
+  RF 10 trees, depth 8: MCC 0.703, 0.3 MB
+
+        model               variant   mcc        KB  flows_per_s
+E-GNN (graph)            dense FP32 0.583   172.758   386225.977
+E-GNN (graph)                  INT8 0.582   119.959   530854.878
+E-GNN (graph)            pruned 50% 0.588   129.883   546747.275
+E-GNN (graph)     pruned 50% + INT8 0.584    65.566   517385.337
+E-GNN (graph)            pruned 70% 0.660    78.432   499399.771
+E-GNN (graph)     pruned 70% + INT8 0.661    39.873   569758.106
+E-GNN (graph)            pruned 90% 0.549    26.980   524638.052
+E-GNN (graph)     pruned 90% + INT8 0.550    14.147   536952.075
+Random Forest 100 trees, depth full 0.759 87292.868   202245.925
+Random Forest  25 trees, depth full 0.776 21801.955   702642.921
+Random Forest    25 trees, depth 12 0.764  3222.386   980938.982
+Random Forest     10 trees, depth 8 0.703   253.696  2526989.512
+Saved: results\edge_real_seed0_zd60.csv
