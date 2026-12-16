@@ -33,3 +33,13 @@ python 01_synthetic_network/build_network.py
 python 01_synthetic_network/train_and_compare.py      # about 2 minutes
 python 01_synthetic_network/synthetic_figures.py
 ```
+
+## Research workflow
+
+**Purpose.** Validate the graph-learning idea in a controlled network where the compromised devices are known.
+
+**Method.** Generate a synthetic graph, train graph models and non-graph baselines, and compare them using cross-validation. The held-out test fold is not used to choose the stopping epoch.
+
+**Evaluation.** Matthews correlation coefficient (MCC), recall, and accuracy are reported together; the link-removal comparison checks whether the graph structure contributes useful information.
+
+**Stage outputs.** The scripts currently write to the shared `data/synthetic/`, `results/`, and `figures/` locations. These paths are intentionally unchanged to avoid breaking existing runs. The relevant result files are listed above.
