@@ -406,6 +406,11 @@ scripts/     run_all.ps1 / run_all.sh: experiment orchestration
 
 **Important:** stage-local artifact files are copies for easier reading, not a second source of truth. If you rerun experiments, check the canonical `results/`, `figures/`, `models/` and `data/` locations first; refresh the stage copies when outputs change. No Python/C source, tests, model weights, datasets, or original result files were modified by this organization pass.
 
+Shared reusable utilities live under `src/gnn_iot/`; lightweight unit tests live under
+`tests/`. The numbered folders remain the paper-style experimental pipeline and keep their
+existing scripts and command-line interfaces. `pyproject.toml` defines the Python package,
+and `.github/workflows/ci.yml` validates syntax and shared utilities on every push and pull request.
+
 ## Code map
 
 | Idea | File | Where |
