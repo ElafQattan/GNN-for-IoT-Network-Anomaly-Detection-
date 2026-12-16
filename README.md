@@ -53,7 +53,7 @@ flowchart LR
 | Hybrid (combining models) | Zero-day: no combination beats XGBoost alone (0.848). New network: **XGBoost + MLP stacked 0.828**, XGBoost + GraphSAGE stacked 0.776 |
 | Real traffic: attack connections found (zero-day) | GCN 90.6%, Random Forest 79.3% |
 | Model size after compression | Connection model 173 KB → 40 KB, device model 47 KB → 12 KB; Random Forest 85.2 MB |
-| ARM Cortex-M4F (C code) | 23 KB flash, 18 KB RAM; identical to PyTorch on PC (board timing: see step 10) |
+| ARM Cortex-M4F (Tiva C LaunchPad, 80 MHz) | 25.7 KB flash; **40–54 ms per window on the board**, same decisions as PyTorch on all 82 test devices |
 
 ## Try it (no dataset needed)
 
@@ -350,9 +350,9 @@ The 12 KB device GraphSAGE replays the real test windows one by one. Prometheus 
 ```bash
 python 10_arm_cortex/export_model_c.py        # weights + 4 real test windows -> C headers
 ```
-- GraphSAGE in plain C for the Tiva C LaunchPad (TM4C123GH6PM, 80 MHz, 32 KB RAM): 23 KB flash and 18 KB RAM.
-- On a PC the C code gives the same decision as PyTorch for every device (largest difference 6e-8).
-- Build and flash it with Keil µVision; the steps are in the folder's README. The board measures its own time per window and checks itself against PyTorch.
+- GraphSAGE in plain C for the Tiva C LaunchPad (TM4C123GH6PMI, 80 MHz, 32 KB RAM), built with Keil µVision (ready project in `10_arm_cortex/keil/`).
+- **Run on the board:** 4 real zero-day test windows take **40 to 54 ms each**, with the same decision as PyTorch on all 82 devices (green LED). Program size 25.7 KB of flash.
+- The steps (Keil, the ICDI driver, reading the result over USB) are in the folder's README.
 
 ## Limitations
 
@@ -360,7 +360,7 @@ python 10_arm_cortex/export_model_c.py        # weights + 4 real test windows ->
 - The cross-dataset test covers devices, not single connections.
 - The connection-level GCN and GAT use two seeds instead of four.
 - Live monitoring replays recorded traffic; it is not a capture from a live network.
-- Gateway speed was measured on a laptop CPU. The microcontroller code is verified on a PC; its board timing comes from running it on the LaunchPad.
+- Gateway speed was measured on a laptop CPU. The microcontroller runs 4 stored test windows; it does not build graphs from live traffic.
 
 ## Authors
 

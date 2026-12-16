@@ -19,6 +19,7 @@ Each saved result was produced again from scratch and compared with the file in 
 
 5. 10_arm_cortex/export_model_c.py: model_weights.h, test_windows.h, arm_reference.csv identical
    firmware/host_test.c (zig cc -O2): PASS, largest difference to PyTorch 5.96e-08,
-   same decision as PyTorch on all 82 devices. Not yet run on the Tiva C board.
+   same decision as PyTorch on all 82 devices. (Run on the Tiva C board later the same day: PASS,
+   40-54 ms per window; see results/arm_board_output.txt.)
 
 Not repeated here: the connection-level models (step 4, ~1.5 min per epoch) and the cross-dataset run (step 8).
