@@ -134,3 +134,14 @@ python 03_find_hacked_devices/hybrid_model.py --seeds 4      # ~3 min, writes re
 **Key interpretation.** The results documented below show that graph structure helps on known attacks but does not consistently help for zero-day detection within the same network. Entropy features improve XGBoost's zero-day MCC from 0.733 to 0.848 in the reported experiment. Hybrid results must be interpreted by scenario rather than assuming one model wins everywhere.
 
 **Artifacts.** Current training scripts write CSVs to the shared `results/` directory and plots to `figures/`. These output paths are retained to avoid code changes; experiment-specific files are identified in the tables below.
+
+
+## Methodology hand-off
+
+- **Input:** device graphs and features from [real-data preparation](../02_real_data/README.md).
+- **Processing:** establish baselines → run the temporal zero-day evaluation → compare graph and non-graph models → test ablations and hybrid models.
+- **Evidence:** report MCC together with recall and false-positive rate; accuracy alone is insufficient for imbalanced attack labels.
+- **Interpretation:** keep zero-day performance separate from generalization to a new network; these answer different research questions.
+- **Next:** [Step 4 — Connection classification](../04_classify_connections/README.md), then [cross-dataset evaluation](../08_cross_dataset/README.md).
+
+Existing scripts and output paths are unchanged.
