@@ -88,3 +88,14 @@ python 08_cross_dataset/cross_dataset_devices.py --tag _entropy --ton data_raw/n
 **Interpretation.** Report MCC and attack-specific recall together. A high within-dataset score does not guarantee transfer to a different network; compare the tables below and the entropy-feature experiment separately.
 
 **Artifacts.** Existing commands and scripts write to the shared `data_raw/` and `results/` locations. These paths are retained for compatibility.
+
+
+## Methodology hand-off
+
+- **Input:** the trained/evaluated pipeline and a separate dataset, NF-BoT-IoT-v3.
+- **Processing:** apply the cross-dataset protocol documented above without treating it as the same test as the temporal zero-day split.
+- **Evidence:** compare model MCC and class-sensitive metrics, and state clearly which dataset is used for training and which for testing.
+- **Interpretation:** a model that performs well on later traffic from one dataset may still fail on a different network; this stage measures that transfer gap.
+- **Next:** [Model optimization](../05_model_optimization/README.md) and [ARM Cortex deployment](../10_arm_cortex/README.md).
+
+Existing scripts and output paths are unchanged.
