@@ -79,3 +79,12 @@ python 08_cross_dataset/cross_dataset_devices.py --tag _entropy --ton data_raw/n
        --bot data_raw/nf-bot-iot-v3/node_graphs_entropy.npz
 ```
 
+## Research workflow
+
+**Question.** Does a detector trained on NF-ToN-IoT-v3 generalize to devices and attack distributions in NF-BoT-IoT-v3?
+
+**Method.** Prepare the second dataset with the same feature/graph pipeline, train only on the source network, and evaluate on the target network without retraining on target labels. The within-target experiment is a reference point, not the cross-dataset result.
+
+**Interpretation.** Report MCC and attack-specific recall together. A high within-dataset score does not guarantee transfer to a different network; compare the tables below and the entropy-feature experiment separately.
+
+**Artifacts.** Existing commands and scripts write to the shared `data_raw/` and `results/` locations. These paths are retained for compatibility.
