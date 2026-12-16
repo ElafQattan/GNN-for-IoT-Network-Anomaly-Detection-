@@ -25,32 +25,18 @@ Usage: python 02_real_data/add_entropy_features.py \
 
 import argparse
 import os
+import sys
+from pathlib import Path
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from gnn_iot.features import entropy_by, hist_entropy
 
 WINDOW = 50_000
 TON = os.path.join("data_raw", "nf-ton-iot-v3")
 NAMES = ["out_H_dst_ip", "out_H_dst_port", "out_H_src_port", "out_H_l7_proto",
          "in_H_src_ip", "in_H_dst_port", "in_H_src_port",
          "nb_H_degree", "nb_diff_H_dst_ip", "nb_diff_H_dst_port", "win_H_degree", "win_dH_degree"]
-
-
-def entropy_by(node, value, k):
-    """Entropy (bits) of `value` for each node 0..k-1, weighting every flow equally."""
-    if len(node) == 0:
-        return np.zeros(k, np.float32)
-    _, vcode = np.unique(value, return_inverse=True)
-    key = node.astype(np.int64) * (vcode.max() + 1) + vcode
-    uk, cnt = np.unique(key, return_counts=True)
-    nd = uk // (vcode.max() + 1)
-    total = np.bincount(nd, weights=cnt, minlength=k)
-    p = cnt / total[nd]
-    return np.bincount(nd, weights=-p * np.log2(p), minlength=k).astype(np.float32)
-
-
-def hist_entropy(values):
-    _, c = np.unique(values, return_counts=True)
-    p = c / c.sum()
-    return float(-(p * np.log2(p)).sum())
 
 
 def main():

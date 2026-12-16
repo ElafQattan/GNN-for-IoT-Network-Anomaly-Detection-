@@ -94,6 +94,11 @@ scripts/    run_all.ps1 / run_all.sh: all steps in order
 tools/      Prometheus, Grafana, Zig (C compiler): downloaded locally, not in Git
 ```
 
+Shared reusable utilities live under `src/gnn_iot/`; lightweight unit tests live under
+`tests/`. The numbered folders remain the paper-style experimental pipeline and keep their
+existing scripts and command-line interfaces. `pyproject.toml` defines the Python package,
+and `.github/workflows/ci.yml` validates syntax and shared utilities on every push and pull request.
+
 **The flow:**
 - Raw flows (step 2) → device graphs per 50,000-flow window (step 2).
 - The graphs feed four parts:

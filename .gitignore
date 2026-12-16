@@ -12,3 +12,9 @@ venv/
 tools/
 *.exe
 *.pdb
+
+# Python test and coverage artifacts
+.coverage
+.coverage.*
+.pytest_cache/
+htmlcov/
