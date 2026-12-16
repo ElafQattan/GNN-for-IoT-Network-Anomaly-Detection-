@@ -17,3 +17,13 @@ Making the GNN small and fast enough for an IoT gateway.
 ```bash
 python 05_model_optimization/demo.py
 ```
+
+## Research workflow
+
+**Question.** Can the trained detector be made small and fast enough for an edge gateway without materially degrading detection?
+
+**Method.** Apply pruning and 8-bit quantization, export supported models to TensorFlow Lite, then measure model size, prediction quality, and simulated gateway throughput. The small demo is a convenience path and is distinct from the full experimental evaluation.
+
+**Evaluation.** Compare compressed and original models on the same test data. Treat model inference time separately from the time needed to build a graph from raw flows.
+
+**Artifacts.** Model files remain in `models/`, demo input remains in `examples/`, and CSV outputs remain in `results/`. Paths are preserved because executable files and tests must not be changed.
