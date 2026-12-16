@@ -5,6 +5,9 @@
  * PyTorch and prints a report on UART0 (the LaunchPad's USB virtual COM port, 115200 8N1).
  * The green LED (PF3) turns on if every device gets the same decision as PyTorch, red (PF1) if not.
  *
+ * On the EduBase-V2 board the results also cycle on the 16x2 LCD (edubase_lcd.c); every screen
+ * runs the model again on the board, so the time shown is measured live.
+ *
  * Bare-metal register code, no TivaWare needed. In Keil: device TM4C123GH6PM, add this file,
  * gnn_infer.c, and the device's startup file (startup_TM4C123.s + system_TM4C123.c from the pack),
  * Floating Point Hardware = "Use Single Precision". See 10_arm_cortex/README.md.
@@ -12,6 +15,7 @@
 #include <stdint.h>
 #include "gnn_infer.h"
 #include "test_windows.h"
+#include "edubase_lcd.h"
 
 #define REG(a) (*((volatile uint32_t *)(a)))
 /* system control */
@@ -104,10 +108,59 @@ static void putfix(float v, int decimals)       /* small printf replacement for 
     for (i = decimals - 1; i >= 0; i--) { uint32_t d = scale / 10u; putc_((char)('0' + fp / d)); fp %= d; scale = d; }
 }
 
+/* tiny string builder for the LCD */
+static char *s_cat(char *d, const char *s) { while (*s) *d++ = *s++; *d = 0; return d; }
+static char *s_u(char *d, uint32_t v)
+{
+    char b[11]; int i = 0;
+    do { b[i++] = (char)('0' + v % 10u); v /= 10u; } while (v);
+    while (i) *d++ = b[--i];
+    *d = 0; return d;
+}
+
+static void lcd_demo(int all_same, int total_same, int total_devices)   /* never returns */
+{
+    static float p[MAX_TEST_DEVICES];
+    char l1[24], l2[24], *e;
+    int w, i;
+    lcd_init();
+    for (;;) {
+        lcd_line(0, "GNN IDS on ARM");
+        lcd_line(1, "GraphSAGE 12 KB");
+        delay_ms(3000);
+        for (w = 0; w < N_TEST_WINDOWS; w++) {
+            const test_window_t *t = &TEST_WINDOWS[w];
+            uint32_t c0, cycles, ms; int tp = 0, fp = 0, fn = 0;
+            lcd_line(0, "Analysing...");
+            lcd_line(1, "");
+            c0 = DWT_CYCCNT;
+            gnn_forward(t->x, FEATURE_SCALE, t->n, t->src, t->dst, t->m, p);   /* live run */
+            cycles = DWT_CYCCNT - c0;
+            for (i = 0; i < t->n; i++) {
+                int flag = p[i] >= 0.5f;
+                tp += flag && t->y[i]; fp += flag && !t->y[i]; fn += !flag && t->y[i];
+            }
+            ms = (cycles + CPU_HZ / 2000u) / (CPU_HZ / 1000u);               /* rounded ms */
+            e = s_cat(l1, "W"); e = s_u(e, (uint32_t)t->id); e = s_cat(e, " ");
+            e = s_u(e, (uint32_t)t->n); e = s_cat(e, "dev ");
+            e = s_u(e, ms); s_cat(e, "ms");
+            e = s_cat(l2, "Found "); e = s_u(e, (uint32_t)tp); e = s_cat(e, "/"); e = s_u(e, (uint32_t)(tp + fn));
+            e = s_cat(e, " FA "); s_u(e, (uint32_t)fp);
+            lcd_line(0, l1);
+            lcd_line(1, l2);
+            delay_ms(3500);
+        }
+        lcd_line(0, all_same ? "RESULT: PASS" : "RESULT: FAIL");
+        e = s_u(l2, (uint32_t)total_same); e = s_cat(e, "/"); e = s_u(e, (uint32_t)total_devices); s_cat(e, " =PyTorch");
+        lcd_line(1, l2);
+        delay_ms(4000);
+    }
+}
+
 int main(void)
 {
     static float p[MAX_TEST_DEVICES];
-    int w, i, all_same = 1;
+    int w, i, all_same = 1, total_same = 0, total_devices = 0;
     SCB_CPACR |= (0xFu << 20);                 /* FPU on (also done by SystemInit) */
     clock_80mhz();
     uart0_init();
@@ -134,6 +187,7 @@ int main(void)
             tp += flag && t->y[i]; fp += flag && !t->y[i]; fn += !flag && t->y[i];
         }
         if (same != t->n) all_same = 0;
+        total_same += same; total_devices += t->n;
         puts_("window "); putu(t->id); puts_(": "); putu(t->n); puts_(" devices, "); putu(t->m); puts_(" links | ");
         putu(cycles); puts_(" cycles = "); putfix((float)cycles * 1000.0f / (float)CPU_HZ, 3); puts_(" ms | found ");
         putu((uint32_t)tp); puts_(" of "); putu((uint32_t)(tp + fn)); puts_(" attackers, "); putu((uint32_t)fp);
@@ -146,5 +200,6 @@ int main(void)
     }
     puts_(all_same ? "\nRESULT: PASS (same decisions as PyTorch)\n" : "\nRESULT: FAIL\n");
     GPIOF_DATA = all_same ? 0x08u : 0x02u;      /* green or red LED */
-    for (;;) { }
+    lcd_demo(all_same, total_same, total_devices);   /* EduBase-V2 LCD; harmless without it */
+    return 0;
 }

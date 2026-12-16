@@ -9,6 +9,7 @@ The compressed GraphSAGE from step 5 runs in plain C on the **TM4C123GH6PM** (AR
 | `firmware/model_weights.h` | int8 weights with one scale per matrix (12 KB) |
 | `firmware/test_windows.h` | 4 real windows from the zero-day test period (82 devices), features stored as int8 |
 | `firmware/main_tm4c.c` | Board program: 80 MHz clock, UART0 at 115200, DWT timing, LED result (bare metal, no TivaWare) |
+| `firmware/edubase_lcd.c/.h` | 16x2 LCD driver for the EduBase-V2 board (serial 74HCT595 or 4-bit parallel) |
 | `firmware/host_test.c` | The same check on a PC |
 | `keil/gnn_tm4c.uvprojx` | Ready Keil µVision project (device, FPU, MicroLIB, -Os, C99) |
 | `check_board_output.py` | Reads the board's serial output and compares it with PyTorch |
@@ -51,6 +52,24 @@ RESULT: PASS (same decisions as PyTorch)
 - **40 to 54 ms per window** (about 2.3 ms per device). A window covers about 16 minutes of traffic, so the board is far faster than real time.
 - **Keil program size:** code 3.7 KB + constants 21.9 KB = **25.7 KB of flash**, 20.3 KB of RAM (stack included). It fits the 32 KB limit of the free MDK-Lite edition only with `-Os`: with `-O2` the compiler unrolls loops and the image grows to 37.7 KB.
 - These are the times of the GNN only; the graph is built beforehand (see Limits). Timing file: [`results/arm_board_timing.csv`](../results/arm_board_timing.csv).
+
+## Showing the results on the EduBase-V2 LCD
+
+If the LaunchPad sits on an EduBase-V2 board, after the serial report the program cycles through the results on the 16x2 LCD, forever:
+
+```
+GNN IDS on ARM      ->  W351 17dev 40ms   ->  ... 4 windows ...  ->  RESULT: PASS
+GraphSAGE 12 KB         Found 3/3 FA 0                               82/82 =PyTorch
+```
+
+Every window screen runs the model again on the chip ("Analysing..." is shown while it runs), so the time on the screen is measured live. `Found 3/3` = attackers detected / attackers in the window, `FA` = false alarms (normal devices flagged).
+
+- Pins (EduBase-V2 Trainer User's Guide v1.13, section 4.8). By default the driver uses the **serial** LCD interface, the factory setting (jumper J23 on its 2 right-hand pins): a 74HCT595 fed by SSI2 (PB4 clock, PB7 data) and latched by PC6. With J23 on the 2 left-hand pins (parallel: RS = PE0, EN = PC6, D4..D7 = PA2..PA5), add `LCD_PARALLEL=1` to the C defines in Keil.
+- Run on our EduBase-V2 on 2026-12-16: the text shows as above. Our board came with no cap on J23; we moved a spare one (the light-sensor enable, L) onto its 2 right-hand pins.
+- The EduBase board needs its own 5 V: plug a USB cable into its USB POWER connector (J26); the 3.3V and 5V LEDs must be on. Turn the blue contrast potentiometer (VR1) next to the LCD if the text is too faint or you see only blocks.
+- If Keil cannot connect to the chip (Stellaris ICDI "Could not initialize target device") while the EduBase has its own power, unplug J26 to flash, then plug it back and press RESET.
+- Without the EduBase board the LCD code does nothing visible; the serial report and LEDs are unchanged.
+- Program size with the LCD: 26.6 KB of flash (armclang `-Os`), still under the 32 KB MDK-Lite limit.
 
 ## Running it on the board with Keil µVision
 

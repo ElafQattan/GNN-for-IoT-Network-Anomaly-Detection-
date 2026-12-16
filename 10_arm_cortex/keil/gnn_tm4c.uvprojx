@@ -395,6 +395,16 @@
               <FilePath>..\firmware\gnn_infer.c</FilePath>
             </File>
             <File>
+              <FileName>edubase_lcd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\firmware\edubase_lcd.c</FilePath>
+            </File>
+            <File>
+              <FileName>edubase_lcd.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\firmware\edubase_lcd.h</FilePath>
+            </File>
+            <File>
               <FileName>gnn_infer.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\firmware\gnn_infer.h</FilePath>
