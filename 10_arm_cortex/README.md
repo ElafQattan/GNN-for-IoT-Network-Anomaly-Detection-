@@ -10,6 +10,7 @@ The compressed GraphSAGE from step 5 runs in plain C on the **TM4C123GH6PM** (AR
 | `firmware/test_windows.h` | 4 real windows from the zero-day test period (82 devices), features stored as int8 |
 | `firmware/main_tm4c.c` | Board program: 80 MHz clock, UART0 at 115200, DWT timing, LED result (bare metal, no TivaWare) |
 | `firmware/host_test.c` | The same check on a PC |
+| `keil/gnn_tm4c.uvprojx` | Ready Keil µVision project (device, FPU, MicroLIB, -O2, C99, ICDI flash driver) |
 | `check_board_output.py` | Reads the board's serial output and compares it with PyTorch |
 
 ## What is already verified (on a PC)
@@ -37,6 +38,25 @@ Keil adds its startup code and `expf`, so the total stays under the 32 KB limit 
 **Not yet measured:** speed on the board. The board prints the cycles of every window when it runs; nothing here claims a board timing before that has been done.
 
 ## Running it on the board with Keil µVision
+
+The LaunchPad's chip is the **TM4C123GH6PMI**. In Keil it is listed as **TM4C123GH6PM**; the final `I` only marks the industrial temperature range.
+
+**Quick way: the ready project** [`keil/gnn_tm4c.uvprojx`](keil/gnn_tm4c.uvprojx)
+1. Install **Keil MDK** (µVision 5). Use a free edition: our program is about 23 KB, so even the 32 KB limit of MDK-Lite is enough.
+2. Install the Tiva C device pack.
+   - Double-click `Keil.TM4C_DFP.1.1.0.pack`, from https://www.keil.com/pack/Keil.TM4C_DFP.1.1.0.pack (SHA-256 `127DCAF6…5E8E`).
+   - Or in Keil: **Pack Installer → Keil::TM4C_DFP**.
+   - Also install **ARM::CMSIS** if Pack Installer does not have it yet.
+3. Open `10_arm_cortex/keil/gnn_tm4c.uvprojx`. The project is already set up:
+   - Device TM4C123GH6PM, single-precision FPU, MicroLIB, Arm Compiler 6 at -O2, C99.
+   - The firmware files and their include path.
+   - The Stellaris ICDI flash driver.
+   - Keil copies the startup files into `keil/RTE/` by itself.
+4. **Build** (F7), then **Download** (F8), then press RESET on the board and read the serial output (step 8 below).
+
+This project file was written without Keil on our machine, so it has not been opened in µVision yet. If µVision reports a problem with it, build the project by hand with the steps below (a few minutes).
+
+**By hand:**
 
 1. Install **Keil MDK** (µVision 5). The free MDK-Lite edition (32 KB code limit) is enough.
 2. Open **Pack Installer** and install `Keil::TM4C_DFP` (Texas Instruments, Tiva C).

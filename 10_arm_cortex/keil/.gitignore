@@ -1,0 +1,7 @@
+Objects/
+Listings/
+RTE/
+*.uvoptx
+*.uvguix.*
+*.scvd
+EventRecorderStub.scvd
