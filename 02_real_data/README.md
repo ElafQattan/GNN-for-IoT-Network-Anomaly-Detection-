@@ -49,3 +49,14 @@ Higher entropy means observations are spread across more categories; lower entro
 **Interpretation.** Entropy features describe behaviour, while the TTL audit illustrates how an apparently strong feature can act as an identity shortcut. The temporal split and leakage checks are prerequisites for the later zero-day and cross-dataset experiments.
 
 **Artifacts.** Existing scripts currently write generated caches to `data_raw/` and audit outputs to the shared `results/`. Paths are preserved so the executable code and tests remain untouched. Stage-specific result links are listed in the table above.
+
+
+## Methodology hand-off
+
+- **Input:** NF-ToN-IoT-v3 traffic supplied by the dataset owner.
+- **Processing:** validate and prepare flows → audit repeated records and TTL leakage → create time-ordered device graphs → compute entropy features.
+- **Evidence:** use the data checks, leakage audit, graph summary, and entropy-feature outputs referenced above before interpreting model scores.
+- **Decision carried forward:** use temporal evaluation rather than a random flow split, because repeated flows can make a random split misleading.
+- **Next:** [Step 3 — Compromised-device detection](../03_find_hacked_devices/README.md).
+
+Existing scripts, data locations, and output paths are unchanged.
