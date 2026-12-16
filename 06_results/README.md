@@ -29,3 +29,7 @@ This directory is the synthesis and reporting stage, not a replacement for the p
 - Treat the top-level `results/` files as shared outputs; their locations are retained so existing scripts continue to work.
 
 **Research sequence:** begin with the [synthetic baseline](../01_synthetic_network/README.md), follow the real-data and detection stages, compare transfer in [cross-dataset evaluation](../08_cross_dataset/README.md), then review [optimization](../05_model_optimization/README.md) and [deployment](../10_arm_cortex/README.md).
+
+## Artifact location
+
+This stage folder includes stage-local copies of relevant outputs from the repository-level `results/` directory (and, where applicable, `figures/`). The repository-level files remain the canonical outputs for compatibility with existing scripts. If experiments are rerun, compare these copies with the current shared outputs before relying on them.
