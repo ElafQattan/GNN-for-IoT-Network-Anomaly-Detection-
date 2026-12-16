@@ -8,3 +8,7 @@ The scripts in this stage currently write audit files to the repository-level re
 - leakage_audit.txt and leakage_audit.csv — temporal split and leakage checks.
 
 See the [Stage 2 README](../README.md) for the script-to-output mapping and interpretation.
+
+## Artifact location
+
+This stage folder includes stage-local copies of relevant outputs from the repository-level `results/` directory (and, where applicable, `figures/`). The repository-level files remain the canonical outputs for compatibility with existing scripts. If experiments are rerun, compare these copies with the current shared outputs before relying on them.
