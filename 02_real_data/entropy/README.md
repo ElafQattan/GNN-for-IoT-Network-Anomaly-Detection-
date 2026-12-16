@@ -6,7 +6,7 @@ This substage adds graph-based communication-pattern features to the device snap
 
 For a categorical variable with category probabilities p_i, Shannon entropy is:
 
-$$H(X)=-\\sum_{i=1}^{k}p_i\\log_2 p_i$$
+$H(X)=-\sum_{i=1}^{k}p_i\log_2 p_i$
 
 Entropy is low when observations concentrate on a few categories and higher when they are distributed across many categories. Here the categories describe communication behaviour (for example, destination ports or destination devices), not device identity.
 
