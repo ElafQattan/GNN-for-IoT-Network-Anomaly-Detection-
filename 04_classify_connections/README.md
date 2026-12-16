@@ -21,3 +21,14 @@ This step takes several hours (6 runs); the exact commands are in [`scripts/run_
 **Metrics.** Compare attack recall and MCC with false-alarm behaviour; high recall alone does not establish that a model is reliable.
 
 **Artifacts.** The current training script writes result tables to the shared `results/` directory. Its code and output paths are unchanged.
+
+
+## Methodology hand-off
+
+- **Input:** traffic/graph features and connection-level labels from the prepared dataset.
+- **Processing:** train and evaluate connection classifiers separately from device-level detection.
+- **Evidence:** use connection-level metrics and the result files referenced in this directory's existing documentation.
+- **Interpretation:** connection classification predicts whether an individual connection is malicious; device detection predicts whether a device is compromised. Do not combine their scores as if they were the same task.
+- **Next:** [Cross-dataset evaluation](../08_cross_dataset/README.md) tests transfer to a different network.
+
+Existing scripts and output paths are unchanged.
