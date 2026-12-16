@@ -37,3 +37,5 @@ Every number in the READMEs comes from a file here. Training logs are in [`logs/
 | `mcc_ci.csv`, `confidence_summary.csv` | `06_results/confidence.py` | 95% confidence intervals |
 | `live_alerts_ton.csv` | `09_live_monitoring/live_detector.py` | Alerts from the live replay |
 | `arm_reference.csv` | `10_arm_cortex/export_model_c.py` | PyTorch outputs the ARM board must reproduce |
+| `arm_board_output.txt` | `10_arm_cortex/check_board_output.py` | Serial output of the Tiva C LaunchPad run (PASS) |
+| `arm_board_timing.csv` | `10_arm_cortex/check_board_output.py` | Cycles and ms per test window measured on the board |
