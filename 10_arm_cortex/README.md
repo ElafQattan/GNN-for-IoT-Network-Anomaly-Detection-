@@ -137,3 +137,14 @@ Problems we met on our setup, and what solved them.
 **Evaluation.** Report decision agreement, probability difference, execution time, flash/RAM footprint, and hardware limits. The current test uses pre-built device graphs; raw-flow graph construction is not performed on the microcontroller.
 
 **Artifacts.** Firmware, Keil project, and board-verification utilities remain in this stage. Recorded board logs and timing tables retain their current paths under the shared `results/` folder so the executable code remains untouched.
+
+
+## Methodology hand-off
+
+- **Input:** the selected compressed GraphSAGE model and the exported parameters/reference decisions.
+- **Processing:** export model parameters → verify C inference on a host → flash/run the firmware on the TM4C123G → compare embedded outputs with the PyTorch reference.
+- **Evidence:** check decision agreement, probability differences, memory/program size, and inference time; deployment claims should be based on the recorded checks in this directory.
+- **Interpretation:** matching predictions on the tested windows validates implementation consistency for those windows, not unrestricted real-time detection on arbitrary live traffic.
+- **Next:** [Live monitoring](../09_live_monitoring/README.md) for the monitoring/replay workflow.
+
+Existing firmware, scripts, and output paths are unchanged.
