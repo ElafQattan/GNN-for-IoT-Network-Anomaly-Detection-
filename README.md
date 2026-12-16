@@ -354,6 +354,25 @@ Keil setup, the Stellaris ICDI driver, the EduBase-V2 LCD and troubleshooting ar
 
 ---
 
+## Research workflow at a glance
+
+Follow the experiments in this scientific order. Each stage links to its own README, where the purpose, relevant scripts, commands, figures, and reported results are documented.
+
+| Stage | Research question | Start here |
+|---|---|---|
+| 1. Synthetic network | Do graph links help on a controlled example? | [01_synthetic_network](01_synthetic_network/README.md) |
+| 2. Real-data preparation | How are raw flows cleaned, audited, and converted into device graphs? | [02_real_data](02_real_data/README.md) |
+| 3. Compromised-device detection | Which models detect devices involved in unseen attacks? | [03_find_hacked_devices](03_find_hacked_devices/README.md) |
+| 4. Connection classification | Can individual network connections be classified as malicious? | [04_classify_connections](04_classify_connections/README.md) |
+| 5. Cross-network generalization | Does a model transfer to a different dataset and network? | [08_cross_dataset](08_cross_dataset/README.md) |
+| 6. Model optimization | Can the selected models be compressed for edge use? | [05_model_optimization](05_model_optimization/README.md) |
+| 7. Embedded deployment | Does inference work on the ARM Cortex-M4F board? | [10_arm_cortex](10_arm_cortex/README.md) |
+| 8. Monitoring | Can recorded traffic be replayed and observed through a dashboard? | [09_live_monitoring](09_live_monitoring/README.md) |
+| 9. Graph exploration | How can a sample device network be explored in Neo4j? | [07_neo4j](07_neo4j/README.md) |
+| 10. Consolidated evaluation | Where are the result tables, confidence intervals, and figure-generation scripts? | [06_results](06_results/README.md) |
+
+**Important:** the existing numbered directory names are retained so current scripts, commands, and relative paths continue to work. The table above is the recommended research reading order; it does not rename folders or change executable code.
+
 ## Repository structure
 
 One folder per step, numbered in the order the work was done. Every folder has its own README.
