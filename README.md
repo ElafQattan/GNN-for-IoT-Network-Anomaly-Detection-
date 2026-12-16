@@ -275,6 +275,7 @@ python 04_classify_connections/train_connection_models.py --protocols temporal -
 python 05_model_optimization/compress_models.py --test-start 0.6 --unseen-only --tag zd60
 TEST_START=0.6 UNSEEN_ONLY=1 TAG=zd60 python 05_model_optimization/convert_to_tflite.py    # TensorFlow environment
 python 05_model_optimization/gateway_simulation.py --test-start 0.6 --unseen-only --tag zd60
+python 05_model_optimization/cost_scenario.py      # cloud vs edge cost for 100 gateways
 ```
 - **Pruning** removes the 70% smallest weights; **quantization** stores each weight in 8 bits instead of 32.
 - The connection model (E-GraphSAGE, step 4) goes from 173 KB to **40 KB** (70% pruned + 8-bit) with no loss in MCC. A Random Forest needs 85.2 MB.
@@ -432,6 +433,7 @@ scripts/     run_all.ps1 / run_all.sh: experiment orchestration
 | 8-bit quantization | `05_model_optimization/compression.py` | `quantize_int8` |
 | TensorFlow Lite | `05_model_optimization/convert_to_tflite.py` | the whole file |
 | Gateway simulation | `05_model_optimization/gateway_simulation.py` | the loop over test windows |
+| Cost of cloud vs edge detection | `05_model_optimization/cost_scenario.py` | `main` (steps 1 to 6) |
 | Confidence intervals | `06_results/confidence.py` | the whole file |
 | Neo4j | `07_neo4j/export_to_neo4j.py`, `07_neo4j/import.cypher` | |
 | Cross-dataset test | `08_cross_dataset/cross_dataset_devices.py` | `run_models` |
