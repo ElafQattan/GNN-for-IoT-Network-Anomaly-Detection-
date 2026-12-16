@@ -17,3 +17,15 @@ This stage consolidates outputs from the earlier experiments; it is not a separa
 **Reporting rule.** Interpret metrics in the context of the split and task: node detection, connection classification, zero-day detection, and cross-dataset transfer are different evaluation settings and should not be compared as if they were the same test.
 
 The generated CSVs and figures continue to use the existing shared `results/` and `figures/` paths. They are not moved in this documentation-only pass.
+
+
+## Methodology role
+
+This directory is the synthesis and reporting stage, not a replacement for the per-experiment evidence.
+
+- Trace each headline result back to the experiment stage that produced it.
+- Keep device-level and connection-level metrics separate.
+- Report MCC and class-sensitive measures alongside accuracy, and state the split/dataset for each result.
+- Treat the top-level `results/` files as shared outputs; their locations are retained so existing scripts continue to work.
+
+**Research sequence:** begin with the [synthetic baseline](../01_synthetic_network/README.md), follow the real-data and detection stages, compare transfer in [cross-dataset evaluation](../08_cross_dataset/README.md), then review [optimization](../05_model_optimization/README.md) and [deployment](../10_arm_cortex/README.md).
