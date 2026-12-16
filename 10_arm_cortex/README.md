@@ -127,3 +127,13 @@ Problems we met on our setup, and what solved them.
 - **Window size:** at most 64 devices and 512 links per window, because of the 32 KB RAM (`GNN_MAX_DEVICES`, `GNN_MAX_LINKS` in `gnn_infer.h`). Larger windows need a bigger chip or smaller time windows.
 - **Graph building:** the board receives an already-built device graph. Building it from raw flows (the gateway's job in step 5) is not done on the microcontroller; the TM4C123G has no Ethernet.
 - **Input precision:** inputs are stored as int8 to save flash. The PyTorch reference is computed from exactly these inputs, so the comparison is fair.
+
+## Research workflow
+
+**Question.** Can the compressed device model run on the TM4C123GH6PM microcontroller while matching the software reference?
+
+**Pipeline.** Export quantized model weights and test windows → compile the C inference implementation → flash/run on the board → collect serial output and cycle counts → compare decisions against the PyTorch reference.
+
+**Evaluation.** Report decision agreement, probability difference, execution time, flash/RAM footprint, and hardware limits. The current test uses pre-built device graphs; raw-flow graph construction is not performed on the microcontroller.
+
+**Artifacts.** Firmware, Keil project, and board-verification utilities remain in this stage. Recorded board logs and timing tables retain their current paths under the shared `results/` folder so the executable code remains untouched.
