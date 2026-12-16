@@ -27,3 +27,14 @@ python 05_model_optimization/demo.py
 **Evaluation.** Compare compressed and original models on the same test data. Treat model inference time separately from the time needed to build a graph from raw flows.
 
 **Artifacts.** Model files remain in `models/`, demo input remains in `examples/`, and CSV outputs remain in `results/`. Paths are preserved because executable files and tests must not be changed.
+
+
+## Methodology hand-off
+
+- **Input:** candidate models and evaluation evidence from device detection and cross-dataset experiments.
+- **Processing:** compare model quality, combine or compress models only where the documented experiment supports it, and prepare the selected edge model.
+- **Evidence:** report predictive metrics alongside model size and inference cost; these measure different trade-offs.
+- **Interpretation:** the best model depends on the evaluation target. Do not assume one model is best for both zero-day detection and new-network transfer.
+- **Next:** [ARM Cortex deployment](../10_arm_cortex/README.md), followed by [live monitoring](../09_live_monitoring/README.md).
+
+Existing scripts and output paths are unchanged.
