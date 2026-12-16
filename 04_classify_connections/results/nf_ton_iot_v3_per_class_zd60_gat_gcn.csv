@@ -1,0 +1,25 @@
+protocol,seed,model,class,test_flows,train_flows,detection_rate
+temporal,0,E-GAT (graph),Backdoor,203384,0,0.0001278369979939425
+temporal,0,E-GAT (graph),Benign,4692982,9549714,0.8962092758932381
+temporal,0,E-GAT (graph),mitm,6013,0,0.32862132047231
+temporal,0,E-GAT (graph),password,1594777,0,0.8057853856683411
+temporal,0,E-GAT (graph),ransomware,3971,0,0.017124150088139008
+temporal,0,E-GAT (graph),xss,2834435,0,0.5147431498693743
+temporal,0,E-GCN (graph),Backdoor,203384,0,0.0006490186052000158
+temporal,0,E-GCN (graph),Benign,4692982,9549714,0.8640050185574971
+temporal,0,E-GCN (graph),mitm,6013,0,0.2720771661400299
+temporal,0,E-GCN (graph),password,1594777,0,0.885899407879597
+temporal,0,E-GCN (graph),ransomware,3971,0,0.0002518257365902795
+temporal,0,E-GCN (graph),xss,2834435,0,0.9502010100778462
+temporal,1,E-GAT (graph),Backdoor,203384,0,0.00044251268536364707
+temporal,1,E-GAT (graph),Benign,4692982,8978874,0.9049849328209655
+temporal,1,E-GAT (graph),mitm,6013,0,0.22052220189589222
+temporal,1,E-GAT (graph),password,1594777,0,0.8878539131176334
+temporal,1,E-GAT (graph),ransomware,3971,0,0.03676655754218081
+temporal,1,E-GAT (graph),xss,2834435,0,0.6465221463889629
+temporal,1,E-GCN (graph),Backdoor,203384,0,0.0002458403807575817
+temporal,1,E-GCN (graph),Benign,4692982,8978874,0.8769464702826476
+temporal,1,E-GCN (graph),mitm,6013,0,0.3981373690337602
+temporal,1,E-GCN (graph),password,1594777,0,0.920634044759863
+temporal,1,E-GCN (graph),ransomware,3971,0,0.014102241249055654
+temporal,1,E-GCN (graph),xss,2834435,0,0.9989976838417532

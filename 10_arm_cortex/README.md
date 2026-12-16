@@ -30,11 +30,7 @@ window 527: 21 devices, 19 links | attackers found 0 of 1, false alarms 0 | same
 largest difference to PyTorch: 5.96e-08
 PASS
 ```
-The firmware also compiles for Cortex-M4F with hard float (`-mcpu=cortex_m4 -mfloat-abi=hard -Os`) without warnings. These figures are for our own code only:
-- **Flash:** 23.3 KB (12 KB weights, 9 KB test windows, 2.4 KB code).
-- **RAM:** 18.2 KB (16 KB of it is layer 1 for up to 64 devices).
-
-Keil adds its startup code and `expf`, so the total stays under the 32 KB limit of the free MDK-Lite edition.
+The firmware also compiles for Cortex-M4F with hard float (`-mcpu=cortex_m4 -mfloat-abi=hard -Os`) without warnings. The flash is mostly data: 12 KB of weights and 9 KB of test windows. Most of the RAM (16 KB) holds layer 1 for up to 64 devices.
 
 ## Measured on the board
 
@@ -50,7 +46,7 @@ RESULT: PASS (same decisions as PyTorch)
 
 - **Same decision as PyTorch on all 82 devices**; the largest difference in probability is below 1e-7. The green LED turned on.
 - **40 to 54 ms per window** (about 2.3 ms per device). A window covers about 16 minutes of traffic, so the board is far faster than real time.
-- **Keil program size:** code 3.7 KB + constants 21.9 KB = **25.7 KB of flash**, 20.3 KB of RAM (stack included). It fits the 32 KB limit of the free MDK-Lite edition only with `-Os`: with `-O2` the compiler unrolls loops and the image grows to 37.7 KB.
+- **Keil program size** (Keil build output, `Program Size: Code=5500 RO-data=22044 RW-data=4 ZI-data=20388`): **26.9 KB of flash**, 19.9 KB of RAM with the stack. Before the LCD driver was added it was 25.7 KB. It fits the 32 KB limit of the free MDK-Lite edition only with `-Os`: with `-O2` the compiler unrolls loops and the image grows above 32 KB (37.7 KB without the LCD driver).
 - These are the times of the GNN only; the graph is built beforehand (see Limits). Timing file: [`results/arm_board_timing.csv`](../results/arm_board_timing.csv).
 
 ## Showing the results on the EduBase-V2 LCD
@@ -69,14 +65,13 @@ Every window screen runs the model again on the chip ("Analysing..." is shown wh
 - The EduBase board needs its own 5 V: plug a USB cable into its USB POWER connector (J26); the 3.3V and 5V LEDs must be on. Turn the blue contrast potentiometer (VR1) next to the LCD if the text is too faint or you see only blocks.
 - If Keil cannot connect to the chip (Stellaris ICDI "Could not initialize target device") while the EduBase has its own power, unplug J26 to flash, then plug it back and press RESET.
 - Without the EduBase board the LCD code does nothing visible; the serial report and LEDs are unchanged.
-- Program size with the LCD: 26.6 KB of flash (armclang `-Os`), still under the 32 KB MDK-Lite limit.
 
 ## Running it on the board with Keil µVision
 
 The LaunchPad's chip is the **TM4C123GH6PMI**. In Keil it is listed as **TM4C123GH6PM**; the final `I` only marks the industrial temperature range.
 
 **Quick way: the ready project** [`keil/gnn_tm4c.uvprojx`](keil/gnn_tm4c.uvprojx)
-1. Install **Keil MDK** (µVision 5). Use a free edition: our program is about 23 KB, so even the 32 KB limit of MDK-Lite is enough.
+1. Install **Keil MDK** (µVision 5). Use a free edition: our program is 26.9 KB, so even the 32 KB limit of MDK-Lite is enough.
 2. Install the Tiva C device pack.
    - Double-click `Keil.TM4C_DFP.1.1.0.pack`, from https://www.keil.com/pack/Keil.TM4C_DFP.1.1.0.pack (SHA-256 `127DCAF6…5E8E`).
    - Or in Keil: **Pack Installer → Keil::TM4C_DFP**.
@@ -99,7 +94,7 @@ If µVision reports a problem with the project file, build the project by hand w
 2. Open **Pack Installer** and install `Keil::TM4C_DFP` (Texas Instruments, Tiva C).
 3. **Project → New µVision Project**, then choose the device **TM4C123GH6PM**.
 4. In *Manage Run-Time Environment*, tick **CMSIS → CORE** and **Device → Startup**. This adds `startup_TM4C123.s` and `system_TM4C123.c`.
-5. Add `firmware/main_tm4c.c` and `firmware/gnn_infer.c` to the project. Under *Options → C/C++ → Include Paths*, add the `firmware` folder.
+5. Add `firmware/main_tm4c.c`, `firmware/gnn_infer.c` and `firmware/edubase_lcd.c` to the project. Under *Options → C/C++ → Include Paths*, add the `firmware` folder.
 6. **Options for Target:**
    - *Target* tab: Floating Point Hardware = **Use Single Precision**, and tick **Use MicroLIB**.
    - *C/C++ (AC6)* tab: Optimization **-Os balanced** (with -O2 the image is 37.7 KB, above the 32 KB limit of MDK-Lite), and language **c99**.
@@ -114,8 +109,42 @@ If µVision reports a problem with the project file, build the project by hand w
 
 When every decision matches PyTorch, the board turns the green LED on; otherwise the red LED.
 
+## Troubleshooting
+
+Problems we met on our setup, and what solved them.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Keil: `L6047U: The size of this image (37752 bytes) exceeds the maximum allowed` | `-O2` unrolls loops; MDK-Lite allows 32 KB | *Options → C/C++ (AC6) → Optimization*: `-Os balanced` |
+| No *Stellaris ICDI* in the Debug list | driver removed from MDK 5.29 on | install `MDK_Stellaris_ICDI_AddOn.exe` into the MDK folder (see above) |
+| `Stellaris ICDI: Could not initialize target device` | board not connected, or the chip not answering | check Device Manager shows the ICDI and COM port; unplug and replug; if it persists, *LM Flash Programmer → Other Utilities → Debug Port Unlock* (erases the flash), then flash again |
+| `TM4C123.h: 'TM4C123GH6PM.h' file not found`, or *Error loading software packs* | the Keil device pack was left half-installed: Pack Installer was still running and had moved the pack into a `1.1.0_tmp` folder | close Keil and every Pack Installer; reinstall `Keil.TM4C_DFP.1.1.0.pack`, and make sure only `Packs/Keil/TM4C_DFP/1.1.0` remains |
+| LCD shows a row of white blocks | the LCD has power but was never initialised | J23 needs a jumper cap (2 right-hand pins for serial); the EduBase needs its own 5 V (J26) before RESET |
+| Serial port shows only `0xFF` bytes, no report | the chip is not running | same as *Could not initialize target device* |
+
 ## Limits
 
 - **Window size:** at most 64 devices and 512 links per window, because of the 32 KB RAM (`GNN_MAX_DEVICES`, `GNN_MAX_LINKS` in `gnn_infer.h`). Larger windows need a bigger chip or smaller time windows.
 - **Graph building:** the board receives an already-built device graph. Building it from raw flows (the gateway's job in step 5) is not done on the microcontroller; the TM4C123G has no Ethernet.
 - **Input precision:** inputs are stored as int8 to save flash. The PyTorch reference is computed from exactly these inputs, so the comparison is fair.
+
+## Research workflow
+
+**Question.** Can the compressed device model run on the TM4C123GH6PM microcontroller while matching the software reference?
+
+**Pipeline.** Export quantized model weights and test windows → compile the C inference implementation → flash/run on the board → collect serial output and cycle counts → compare decisions against the PyTorch reference.
+
+**Evaluation.** Report decision agreement, probability difference, execution time, flash/RAM footprint, and hardware limits. The current test uses pre-built device graphs; raw-flow graph construction is not performed on the microcontroller.
+
+**Artifacts.** Firmware, Keil project, and board-verification utilities remain in this stage. Recorded board logs and timing tables retain their current paths under the shared `results/` folder so the executable code remains untouched.
+
+
+## Methodology hand-off
+
+- **Input:** the selected compressed GraphSAGE model and the exported parameters/reference decisions.
+- **Processing:** export model parameters → verify C inference on a host → flash/run the firmware on the TM4C123G → compare embedded outputs with the PyTorch reference.
+- **Evidence:** check decision agreement, probability differences, memory/program size, and inference time; deployment claims should be based on the recorded checks in this directory.
+- **Interpretation:** matching predictions on the tested windows validates implementation consistency for those windows, not unrestricted real-time detection on arbitrary live traffic.
+- **Next:** [Live monitoring](../09_live_monitoring/README.md) for the monitoring/replay workflow.
+
+Existing firmware, scripts, and output paths are unchanged.

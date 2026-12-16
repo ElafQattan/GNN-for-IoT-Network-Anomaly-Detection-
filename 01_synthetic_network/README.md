@@ -33,3 +33,30 @@ python 01_synthetic_network/build_network.py
 python 01_synthetic_network/train_and_compare.py      # about 2 minutes
 python 01_synthetic_network/synthetic_figures.py
 ```
+
+## Research workflow
+
+**Purpose.** Validate the graph-learning idea in a controlled network where the compromised devices are known.
+
+**Method.** Generate a synthetic graph, train graph models and non-graph baselines, and compare them using cross-validation. The held-out test fold is not used to choose the stopping epoch.
+
+**Evaluation.** Matthews correlation coefficient (MCC), recall, and accuracy are reported together; the link-removal comparison checks whether the graph structure contributes useful information.
+
+**Stage outputs.** The scripts currently write to the shared `data/synthetic/`, `results/`, and `figures/` locations. These paths are intentionally unchanged to avoid breaking existing runs. The relevant result files are listed above.
+
+
+## Methodology hand-off
+
+This is the controlled validation stage; it is not the final claim about real-world detection.
+
+- **Input:** a generated graph with known compromised-device labels.
+- **Processing:** graph construction → GCN/GAT training → non-graph baselines → held-out evaluation.
+- **Evidence to inspect:** `results/synthetic_results.csv`, `results/synthetic_curves.csv`, and `figures/synthetic_*.png`.
+- **Interpretation:** the link-removal ablation tests whether graph structure helps in this synthetic setting. Do not generalize this result to real traffic without the next stages.
+- **Next:** [Step 2 — Real-world data preparation](../02_real_data/README.md), where data quality, temporal leakage, and entropy features are examined.
+
+The scripts and their output paths remain in their existing locations; this documentation change does not alter code or test files.
+
+## Artifact location
+
+This stage folder includes stage-local copies of relevant outputs from the repository-level `results/` directory (and, where applicable, `figures/`). The repository-level files remain the canonical outputs for compatibility with existing scripts. If experiments are rerun, compare these copies with the current shared outputs before relying on them.

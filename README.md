@@ -1,30 +1,67 @@
 # GNN for Zero-Day Attack Detection in IoT Networks
 
-**The goal:** find hacked IoT devices in real network traffic, including attacks **never seen in training** (zero-day).
+> Real IoT traffic (NF-ToN-IoT-v3, 27.5 M flows) → one device graph per 50,000-flow window → graph neural networks against tree and neural baselines on **attacks never seen in training** and on **a network never seen** → the chosen model compressed to 12 KB and run on an **ARM Cortex-M4F microcontroller**, with the same decisions as PyTorch.
 
-**The approach:**
-- Each 50,000-flow window of traffic becomes a graph: devices are nodes, and two devices that talked are linked.
-- Graph neural networks (GCN, GAT, GraphSAGE) are compared honestly with MLP, Random Forest and XGBoost.
-- The comparison is made on two hard tests:
-  1. **Zero-day:** train on the first 60% of NF-ToN-IoT-v3, test on attack types that appear only later.
-  2. **New network:** train on NF-ToN-IoT-v3, test on NF-BoT-IoT-v3 (other devices, other attackers).
+![Python](https://img.shields.io/badge/Python-3.10-3776AB)
+![PyTorch Geometric](https://img.shields.io/badge/PyTorch%20Geometric-2.8-EE4C2C)
+![XGBoost](https://img.shields.io/badge/XGBoost-3.2-189FDD)
+![C99](https://img.shields.io/badge/firmware-C99%2C%20bare%20metal-555555)
+![MCU](https://img.shields.io/badge/MCU-TM4C123G%20Cortex--M4F-0091BD)
+![On board](https://img.shields.io/badge/on%20board-82%2F82%20%3D%20PyTorch-2EA44F)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 <p align="center"><img src="figures/zd_summary.png" width="680"></p>
 
+## Contents
+
+- [Overview](#overview)
+- [Key results](#key-results)
+- [Main findings](#main-findings)
+- [Pipeline](#pipeline)
+- [Edge deployment on ARM Cortex-M4F](#edge-deployment-on-arm-cortex-m4f)
+- [Quick start](#quick-start)
+- [Reproducing the experiments](#reproducing-the-experiments)
+- [Repository structure](#repository-structure)
+- [Code map](#code-map)
+- [Verification and reproducibility](#verification-and-reproducibility)
+- [Limitations](#limitations)
+
+## Overview
+
+**Goal:** find hacked IoT devices in network traffic, including attack types that never appear in training (zero-day).
+
+**Graph:** each window of 50,000 flows (about 16 minutes) becomes one graph. Devices are nodes with 92 traffic features (+12 entropy features), and two devices that talked are linked. The task is node classification: is this device sending attacks in this window?
+
+**Models compared:** GCN, GAT, GraphSAGE and SepGNN, against MLP, Logistic Regression, SVM, Decision Tree, Random Forest, XGBoost and hybrids of them. Every model is scored with **MCC**, because attackers are only 2.9% of devices and accuracy hides missed attacks.
+
+**Two hard tests:**
+1. **Zero-day:** train on the first 60% of NF-ToN-IoT-v3 in time, test on attack types that appear only later.
+2. **New network:** train on NF-ToN-IoT-v3, test on NF-BoT-IoT-v3, which has other devices and other attackers.
+
+## Key results
+
+MCC, mean of 4 seeds unless stated. Full tables are in each step's README and in [`results/`](results/).
+
+| Test | Best model | MCC | Notes |
+|---|---|---|---|
+| Synthetic network (course task) | GAT | 0.812 | the same GAT without the links: 0.207 |
+| Known attacks, real traffic | XGBoost + neighbour mean | 0.927 | the real links help every GNN (+0.04 to +0.12 vs a rewired graph) |
+| **Zero-day**, real traffic | **XGBoost + 12 entropy features** | **0.848** | 78% of attackers found, 0.1% false alarms; GraphSAGE 0.458 |
+| **New network** (ToN-IoT → BoT-IoT) | **XGBoost + MLP, stacked** | **0.828** | GraphSAGE 0.659, MLP 0.630; XGBoost alone 0.461, Random Forest 0.152 |
+| Zero-day attack *connections* (edge level) | GCN | 0.777 | 90.6% of attack connections found |
+| Compression | GraphSAGE, 8-bit | – | 47 KB → **12 KB**; connection model 173 KB → 40 KB; Random Forest 85.2 MB |
+| **ARM Cortex-M4F board** (80 MHz) | GraphSAGE, 8-bit | – | **40–54 ms per window**, **82 of 82** device decisions equal to PyTorch |
+
 ## Main findings
 
-1. **Zero-day on the same network:** XGBoost with 12 entropy features is best (MCC **0.848**, 78% of attackers found, 0.1% false alarms). The graph does not help here.
-2. **Why the graph does not help:** 98% of a zero-day attacker's neighbours are normal devices, so averaging over neighbours hides it. A rewired or random graph does as well as the real one.
-3. **Entropy features** describe how a device spreads its traffic over destinations, ports and protocols. They raise every model on zero-day (XGBoost 0.733 → 0.848).
-4. **New network:**
-   - The trees collapse (XGBoost 0.461, Random Forest 0.15).
-   - GraphSAGE (0.659) and MLP (0.630) hold up.
-   - Stacking XGBoost with the MLP gives the best result: **0.828**.
-5. **No single model wins both tests.**
-   - Combining models helps on a new network but hurts on zero-day.
-   - The combination rule chosen in advance (the average) did not win either test.
+1. **Zero-day on the same network:** XGBoost with entropy features is best. The graph does not help here: a rewired or random graph does as well as the real one (GraphSAGE 0.441 real, 0.445 rewired, 0.512 random).
+2. **Why the graph does not help:** 98% of a zero-day attacker's neighbours are normal devices (heterophily), so averaging over neighbours hides it.
+3. **Entropy features** describe how a device spreads its traffic over destinations, ports and protocols. They raise every model on zero-day, for example XGBoost 0.733 → 0.848 and Random Forest 0.372 → 0.654.
+4. **New network:** the trees collapse (XGBoost 0.461, Random Forest 0.152), while GraphSAGE (0.659) and MLP (0.630) transfer. Stacking XGBoost with the MLP gives the best result, 0.828.
+5. **No single model wins both tests.** Combining models helps on a new network but hurts on zero-day. The rule chosen in advance (the average) did not win either test.
+6. **The GNN fits on a microcontroller:** GraphSAGE with 8-bit weights runs on a 32 KB-RAM Cortex-M4F at about 2.3 ms per device, far faster than the 16 minutes a window covers.
 
-## The flow
+## Pipeline
 
 ```mermaid
 flowchart LR
@@ -37,25 +74,42 @@ flowchart LR
     E --> F
     F --> G["Compressed GraphSAGE<br/>8-bit, 12 KB"]
     G --> H["Live Grafana<br/>dashboard"]
-    G --> I["C code for<br/>ARM Cortex-M4F"]
+    G --> I["C99 on ARM Cortex-M4F<br/>Tiva C LaunchPad"]
+    I --> J["Results on the<br/>EduBase-V2 LCD"]
 ```
 
-## Results in short
+## Edge deployment on ARM Cortex-M4F
 
-| Question | Answer (MCC unless stated) |
+The 8-bit GraphSAGE runs in plain C on a Tiva C LaunchPad. Real zero-day test windows are stored in flash; the board builds each window's neighbour lists, runs both GraphSAGE layers, times them with the DWT cycle counter and checks every decision against PyTorch. Details: [`10_arm_cortex/`](10_arm_cortex/).
+
+| | |
 |---|---|
-| Synthetic network: does the GNN use the links? | Yes. GAT 0.812, the same GAT without links 0.207, Random Forest 0.030 |
-| Real traffic, zero-day attacks: hacked devices found | GraphSAGE finds 70% (MCC 0.441), Random Forest 17% (0.372) |
-| Real traffic, zero-day: best model overall | **XGBoost** (0.733; 0.764 with the neighbours' mean features) |
-| Do the real links help the GNN? | For known attacks yes (+0.04 to +0.12 vs a rewired graph); for zero-day attacks no |
-| A different network (train ToN-IoT, test BoT-IoT) | **MLP 0.605, GraphSAGE 0.549**; XGBoost falls to 0.394, Random Forest to 0.150 |
-| With entropy features (how each device's traffic is spread) | Zero-day: **XGBoost 0.848** (was 0.733). New network: **GraphSAGE 0.659** (was 0.549), MLP 0.630 |
-| Hybrid (combining models) | Zero-day: no combination beats XGBoost alone (0.848). New network: **XGBoost + MLP stacked 0.828**, XGBoost + GraphSAGE stacked 0.776 |
-| Real traffic: attack connections found (zero-day) | GCN 90.6%, Random Forest 79.3% |
-| Model size after compression | Connection model 173 KB → 40 KB, device model 47 KB → 12 KB; Random Forest 85.2 MB |
-| ARM Cortex-M4F (Tiva C LaunchPad, 80 MHz) | 25.7 KB flash; **40–54 ms per window on the board**, same decisions as PyTorch on all 82 test devices |
+| Microcontroller | TM4C123GH6PMI (EK-TM4C123GXL), ARM Cortex-M4F with FPU, 80 MHz, 256 KB flash, 32 KB RAM |
+| Model | GraphSAGE 92 → 64 → 2, mean aggregation, 12,098 parameters, int8 weights with one scale per matrix |
+| Firmware | C99, bare-metal registers (no TivaWare, no malloc), Keil MDK 5.43, Arm Compiler 6.24, `-Os` |
+| Program size | 26.9 KB flash, 19.9 KB RAM (fits the 32 KB limit of the free MDK-Lite edition) |
+| Time per window | 40.0 / 53.8 / 49.3 / 49.0 ms for 17 / 23 / 21 / 21 devices (about 2.3 ms per device) |
+| Agreement with PyTorch | 82 of 82 decisions, largest probability difference 6e-8 |
+| Detection on these windows | 9 of 10 attackers found, 0 false alarms (the one miss is also missed by PyTorch) |
 
-## Try it (no dataset needed)
+**Verification chain**, each link checked by a script:
+
+```
+PyTorch model ──► 8-bit C headers ──► C on a PC ──────────► C on the board ──────────► LCD
+                  export_model_c.py   host_test.c            check_board_output.py      edubase_lcd.c
+                  arm_reference.csv   PASS, max diff 6e-8    PASS, 82/82, 40–54 ms      model re-run live
+```
+
+On an EduBase-V2 trainer board the results also cycle on the 16x2 LCD. Each window screen runs the model again on the chip, so the time shown is measured live:
+
+```
+GNN IDS on ARM  →  W351 17dev 40ms  →  ... 4 windows ...  →  RESULT: PASS
+GraphSAGE 12 KB    Found 3/3 FA 0                            82/82 =PyTorch
+```
+
+## Quick start
+
+No dataset needed: the demo uses one real test window stored in [`examples/`](examples/).
 
 ```bash
 pip install -r requirements.txt
@@ -67,91 +121,25 @@ Window 502: 724 devices, 5 sending zero-day attacks
   false alarms             : 2 of 719 normal devices
 ```
 
----
+ARM check on a PC, no board needed:
 
-## How the repository is organised
-
-One folder per step, numbered in the order we did the work. Every folder has its own short README.
-
-```
-01_synthetic_network/     Step 1  the course task: a 100-device network we built ourselves
-02_real_data/             Step 2  the real dataset: checks, leakage audit, device graphs, entropy features
-03_find_hacked_devices/   Step 3  finding hacked devices: GNNs vs trees, graph ablation, hybrid (main zero-day work)
-04_classify_connections/  Step 4  GNNs that classify every connection (edge classification)
-05_model_optimization/    Step 5  pruning, 8-bit, TensorFlow Lite, gateway simulation, demo
-06_results/               Step 6  collects the results and draws the figures
-07_neo4j/                 Step 7  one real window as a Neo4j graph
-08_cross_dataset/         Step 8  train on NF-ToN-IoT-v3, test on NF-BoT-IoT-v3 (a network never seen)
-09_live_monitoring/       Step 9  live replay: detector -> Prometheus -> Grafana dashboard
-10_arm_cortex/            Step 10 GraphSAGE in C for the Tiva C LaunchPad (ARM Cortex-M4F)
-
-results/    every result file (and training logs in results/logs/)
-figures/    every figure
-models/     the trained small models
-examples/   one real test window for the demo
-data/       how to get the dataset (data/synthetic/ holds the synthetic network)
-scripts/    run_all.ps1 / run_all.sh: all steps in order
-tools/      Prometheus, Grafana, Zig (C compiler): downloaded locally, not in Git
-```
-
-Shared reusable utilities live under `src/gnn_iot/`; lightweight unit tests live under
-`tests/`. The numbered folders remain the paper-style experimental pipeline and keep their
-existing scripts and command-line interfaces. `pyproject.toml` defines the Python package,
-and `.github/workflows/ci.yml` validates syntax and shared utilities on every push and pull request.
-
-**The flow:**
-- Raw flows (step 2) → device graphs per 50,000-flow window (step 2).
-- The graphs feed four parts:
-  - finding hacked devices, with an ablation of the graph (step 3);
-  - classifying connections (step 4);
-  - testing on a second network (step 8);
-  - compressing the model (step 5).
-- The compressed model then runs live with Grafana (step 9) and in C on an ARM board (step 10).
-
-## Where to find each idea in the code
-
-| Idea | File | Where |
-|---|---|---|
-| Building the synthetic network | `01_synthetic_network/build_network.py` | the whole file |
-| GCN and GAT (synthetic) | `01_synthetic_network/models.py` | `class GCN`, `class GAT` |
-| Cross-validation | `01_synthetic_network/train_and_compare.py` | `RepeatedStratifiedKFold` |
-| Early stopping on the synthetic network | `01_synthetic_network/models.py` | `train_gnn_early_stop` |
-| Leakage audit | `02_real_data/check_leakage.py` | the whole file |
-| Heterophily (who the attackers' neighbours are) | `02_real_data/check_heterophily.py` | the whole file |
-| Entropy features | `02_real_data/add_entropy_features.py` | `entropy_by`, `hist_entropy` |
-| Building a graph from real traffic | `02_real_data/build_device_graphs.py` | the loop over windows in `main` |
-| Removing the TTL shortcut | `02_real_data/check_ttl.py` | the whole file |
-| GCN, GAT, GraphSAGE (message passing) | `03_find_hacked_devices/train_device_models.py` | `class GNN` |
-| Zero-day split (train on the past, test on the future) | `03_find_hacked_devices/train_device_models.py` | `window_parts` |
-| Class weights (attacks are rare) | `03_find_hacked_devices/train_device_models.py` | `train_gnn` |
-| **Overfitting:** L2 weight decay, dropout, early stopping | `03_find_hacked_devices/train_device_models.py` | `train_gnn` and `GNN.forward` (comments mark each one) |
-| Training curves (epochs) | `03_find_hacked_devices/training_curves.py` | the whole file |
-| MCC and false alarms | `03_find_hacked_devices/train_device_models.py` | `metrics` |
-| SepGNN (own features and neighbours kept apart) | `03_find_hacked_devices/train_device_models.py` | `GNN`, the `"sep"` branch |
-| Hybrid: mean / max / stacking | `03_find_hacked_devices/hybrid_model.py` | `combine` |
-| XGBoost and the rewired / random graphs | `03_find_hacked_devices/graph_ablation.py` | `xgb_fit`, `rewire_degree_preserving`, `random_same_count` |
-| Connection model (E-GraphSAGE) | `04_classify_connections/train_connection_models.py` | `class EdgeGNN`, `train_neural` |
-| Pruning | `05_model_optimization/compress_models.py` | `prune_model` |
-| 8-bit quantization | `05_model_optimization/compression.py` | `quantize_int8` |
-| TensorFlow Lite | `05_model_optimization/convert_to_tflite.py` | the whole file |
-| Gateway simulation | `05_model_optimization/gateway_simulation.py` | the loop over test windows |
-| Confidence intervals | `06_results/confidence.py` | the whole file |
-| Neo4j | `07_neo4j/export_to_neo4j.py`, `07_neo4j/import.cypher` | |
-| Cross-dataset test | `08_cross_dataset/cross_dataset_devices.py` | `run_models` |
-| Prometheus metrics | `09_live_monitoring/live_detector.py` | the `Gauge` / `Counter` definitions |
-| GraphSAGE in C | `10_arm_cortex/firmware/gnn_infer.c` | `gnn_forward` |
-| Board program (clock, UART, cycle counter) | `10_arm_cortex/firmware/main_tm4c.c` | `main` |
-
----
-
-## Running the project step by step
-
-**Setup:** Python 3.10, CPU only. Run every command from the repository root.
 ```bash
-pip install -r requirements.txt           # PyTorch, PyTorch Geometric, scikit-learn, ...
+cd 10_arm_cortex/firmware
+gcc -O2 -o host_test host_test.c gnn_infer.c -lm && ./host_test      # prints PASS
+```
+
+---
+
+## Reproducing the experiments
+
+**Setup:** Python 3.10, CPU only, run every command from the repository root. Exact package versions are pinned in [`requirements.txt`](requirements.txt).
+
+```bash
+pip install -r requirements.txt           # PyTorch, PyTorch Geometric, scikit-learn, XGBoost, ...
 pip install -r requirements-tflite.txt    # only for TensorFlow Lite, in a separate environment
 ```
-All our results are already in [`results/`](results/), so you can check any step without running it. [`scripts/run_all.ps1`](scripts/run_all.ps1) (Windows) and [`scripts/run_all.sh`](scripts/run_all.sh) run everything in order.
+
+All our results are already in [`results/`](results/) (index: [`results/README.md`](results/README.md)), so any step can be checked without running it. [`scripts/run_all.ps1`](scripts/run_all.ps1) (Windows) and [`scripts/run_all.sh`](scripts/run_all.sh) run every step in order with the settings we used. Steps 2, 4 and 5 take hours on a laptop CPU. The dataset is not in the repository: see [`data/README.md`](data/README.md).
 
 ### Step 1 - The synthetic network ([`01_synthetic_network/`](01_synthetic_network/))
 
@@ -176,7 +164,7 @@ The GNNs pass the 90% accuracy target. Without the links GAT falls to MCC 0.207,
 
 <p align="center"><img src="figures/synthetic_curves.png" width="700"></p>
 
-The first version trained a fixed 150 epochs and overfitted (GAT training loss 0.098 vs validation loss 0.339). Now every GNN uses **early stopping** on devices held out from the training fold. At the kept epoch the two losses are close: GAT 0.111 vs 0.182.
+The first version trained a fixed 150 epochs and overfitted (GAT training loss 0.098 vs validation loss 0.339). Every GNN now uses **early stopping** on devices held out from the training fold. At the kept epoch the two losses are close: GAT 0.111 vs 0.182.
 
 ### Step 2 - The real data ([`02_real_data/`](02_real_data/))
 
@@ -186,6 +174,9 @@ python 02_real_data/check_data.py path/to/NF-ToN-IoT-v3.zip
 python 02_real_data/check_ttl.py
 python 02_real_data/build_device_graphs.py
 python 02_real_data/check_leakage.py
+python 02_real_data/check_heterophily.py
+python 02_real_data/prepare_dataset.py path/to/NF-ToN-IoT-v3.zip --ports-only   # ports, for the entropy features
+python 02_real_data/add_entropy_features.py
 ```
 ```
 Saved 27,520,260 flows x 46 features
@@ -195,9 +186,8 @@ node_graphs.npz: 59,951 devices in 551 windows, 92 features, 2.94% attack-sendin
 ```
 - 85% of the flows are repeats, so a random split makes results look too good. We therefore test on later traffic.
 - The TTL field alone gives MCC 0.674 because it recognises the attackers' computers, so we removed it.
-- The traffic is cut into windows of 50,000 flows (about 16 minutes); each window is one graph.
 - **Leakage audit:**
-  - The zero-day split is clean: the test traffic comes entirely after the training traffic in time, no link crosses windows, and no test attacker is a copy of a training device.
+  - The zero-day split is clean: the test traffic comes entirely after the training traffic, no link crosses windows, and no test attacker is a copy of a training device.
   - But 96% of the test attackers are machines that also attacked in training, so step 8 tests on a different network.
 
 <p align="center"><img src="figures/fig_graph.png" width="420"></p>
@@ -208,8 +198,10 @@ node_graphs.npz: 59,951 devices in 551 windows, 92 features, 2.94% attack-sendin
 python 03_find_hacked_devices/train_device_models.py --protocols random --tag known
 python 03_find_hacked_devices/train_device_models.py --protocols temporal --test-start 0.6 --unseen-only --tag zd60
 python 03_find_hacked_devices/training_curves.py
+python 03_find_hacked_devices/graph_ablation.py --tag zd60 --protocols random temporal --test-start 0.6 --unseen-only
+python 03_find_hacked_devices/hybrid_model.py
 ```
-**Zero-day test:** train on the first 60% of the traffic, test on the last 40%, which contains attack types never seen in training.
+**Zero-day test:** train on the first 60% of the traffic, test on the last 40%, scoring only attack types never seen in training.
 
 <p align="center"><img src="figures/fig_timeline.png" width="420"></p>
 
@@ -223,7 +215,7 @@ python 03_find_hacked_devices/training_curves.py
 | Linear SVM | 97.0% | 67% | 2.6% | 0.412 |
 | Logistic regression | 97.1% | 70% | 2.6% | 0.427 |
 
-Random Forest has the highest accuracy but finds only 17% of the hacked devices: it calls almost everything normal. This is why we compare models by **MCC**, which is high only when a model finds the attackers *and* raises few false alarms. (The GraphSAGE value 0.441 is the mean of 4 seeds: 0.434, 0.496, 0.462, 0.374.)
+Random Forest has the highest accuracy but finds only 17% of the hacked devices: it calls almost everything normal. This is why models are compared by **MCC**. (GraphSAGE 0.441 is the mean of 4 seeds: 0.434, 0.496, 0.462, 0.374.)
 
 **Does the graph help, and how does XGBoost do?** (`graph_ablation.py`, 4 seeds, MCC)
 
@@ -234,21 +226,19 @@ Random Forest has the highest accuracy but finds only 17% of the hacked devices:
 | GraphSAGE: real / rewired / random graph | 0.809 / 0.766 / 0.733 | 0.441 / 0.445 / 0.512 |
 | MLP (no graph) | 0.801 | 0.478 |
 
-- For known attacks the real links help every GNN.
-- For zero-day attacks they do not, and XGBoost is clearly better.
-- The full table, with GCN, GAT, a Decision Tree and Logistic Regression, is in [`03_find_hacked_devices/README.md`](03_find_hacked_devices/README.md).
+For known attacks the real links help every GNN; for zero-day attacks they do not, and XGBoost is clearly better. The full table (GCN, GAT, Decision Tree, Logistic Regression) is in [`03_find_hacked_devices/README.md`](03_find_hacked_devices/README.md).
 
 <p align="center"><img src="figures/zd_graph_ablation.png" width="680"></p>
 
-**Why the graph does not help on zero-day** (`python 02_real_data/check_heterophily.py`): almost every neighbour of a zero-day attacker is a normal victim, and links involving attackers are rare in the test period. A GNN that averages over neighbours therefore dilutes the attacker's own signal.
+**Why the graph does not help on zero-day** (`check_heterophily.py`): almost every neighbour of a zero-day attacker is a normal victim, so a GNN that averages over neighbours dilutes the attacker's own signal.
 
 <p align="center"><img src="figures/zd_heterophily.png" width="620"></p>
 
-**The fix: entropy features** (`02_real_data/add_entropy_features.py`, then `graph_ablation.py --graphs .../node_graphs_entropy.npz`). They raise every model on zero-day; XGBoost reaches **0.848**.
+**The fix: entropy features** (`add_entropy_features.py`, then `graph_ablation.py --graphs .../node_graphs_entropy.npz`). They raise every model on zero-day; XGBoost reaches **0.848**.
 
 <p align="center"><img src="figures/zd_entropy.png" width="600"></p>
 
-**Hybrid** (`python 03_find_hacked_devices/hybrid_model.py`): XGBoost combined with GraphSAGE or the MLP, using rules fixed before testing. On zero-day, every combination is worse than XGBoost alone.
+**Hybrid** (`hybrid_model.py`): XGBoost combined with GraphSAGE or the MLP, with the combination rules fixed before testing. On zero-day every combination is worse than XGBoost alone; on the new network XGBoost + MLP stacked is best (0.828).
 
 <p align="center"><img src="figures/zd_hybrid.png" width="860"></p>
 
@@ -285,6 +275,7 @@ python 04_classify_connections/train_connection_models.py --protocols temporal -
 python 05_model_optimization/compress_models.py --test-start 0.6 --unseen-only --tag zd60
 TEST_START=0.6 UNSEEN_ONLY=1 TAG=zd60 python 05_model_optimization/convert_to_tflite.py    # TensorFlow environment
 python 05_model_optimization/gateway_simulation.py --test-start 0.6 --unseen-only --tag zd60
+python 05_model_optimization/cost_scenario.py      # cloud vs edge cost for 100 gateways
 ```
 - **Pruning** removes the 70% smallest weights; **quantization** stores each weight in 8 bits instead of 32.
 - The connection model (E-GraphSAGE, step 4) goes from 173 KB to **40 KB** (70% pruned + 8-bit) with no loss in MCC. A Random Forest needs 85.2 MB.
@@ -317,14 +308,12 @@ Import [`07_neo4j/import.cypher`](07_neo4j/import.cypher) into Neo4j, then show 
 MATCH (a:Attacker)-[r:TALKS_TO]-(v:Device) RETURN a, r, v
 ```
 
----
-
 ### Step 8 - A network the model has never seen ([`08_cross_dataset/`](08_cross_dataset/))
 
 ```bash
 python 08_cross_dataset/cross_dataset_devices.py
 ```
-- Train on NF-ToN-IoT-v3, test on NF-BoT-IoT-v3: the same 92 features, but a different testbed, devices and attackers.
+Train on NF-ToN-IoT-v3, test on NF-BoT-IoT-v3: the same 92 features, but a different testbed, devices and attackers.
 
 | Model | MCC on the new network | Inside BoT-IoT only |
 |---|---|---|
@@ -334,9 +323,7 @@ python 08_cross_dataset/cross_dataset_devices.py
 | GCN | 0.271 | 0.805 |
 | Random Forest | 0.150 | 0.993 |
 
-Inside one network almost every model looks perfect. On a new network the trees collapse, and MLP and GraphSAGE transfer best.
-
-With the entropy features (`--tag _entropy`), GraphSAGE rises to 0.659 and GCN from 0.271 to 0.529. Stacking XGBoost with the MLP (step 3, hybrid) reaches **0.828**.
+Inside one network almost every model looks perfect; on a new network the trees collapse, and MLP and GraphSAGE transfer best. With the entropy features (`--tag _entropy`) GraphSAGE rises to 0.659 and GCN from 0.271 to 0.529. Stacking XGBoost with the MLP (step 3, hybrid) reaches **0.828**.
 
 <p align="center"><img src="figures/zd_cross_dataset.png" width="620"></p>
 <p align="center"><img src="figures/zd_per_attack.png" width="580"></p>
@@ -353,11 +340,121 @@ The 12 KB device GraphSAGE replays the real test windows one by one. Prometheus 
 ### Step 10 - ARM Cortex-M4F ([`10_arm_cortex/`](10_arm_cortex/))
 
 ```bash
-python 10_arm_cortex/export_model_c.py        # weights + 4 real test windows -> C headers
+python 10_arm_cortex/export_model_c.py                        # 8-bit weights + 4 real zero-day windows -> C headers
+# build and flash 10_arm_cortex/keil/gnn_tm4c.uvprojx in Keil µVision (F7, F8), then press RESET
+python 10_arm_cortex/check_board_output.py --port COM7        # reads the board report, compares with PyTorch
 ```
-- GraphSAGE in plain C for the Tiva C LaunchPad (TM4C123GH6PMI, 80 MHz, 32 KB RAM), built with Keil µVision (ready project in `10_arm_cortex/keil/`).
-- **Run on the board:** 4 real zero-day test windows take **40 to 54 ms each**, with the same decision as PyTorch on all 82 devices (green LED). Program size 25.7 KB of flash.
-- The steps (Keil, the ICDI driver, reading the result over USB) are in the folder's README.
+```
+window 351: 17 devices, 20 links | 3196749 cycles = 39.959 ms | found 3 of 3 attackers, 0 false alarms | same as PyTorch: 17/17
+window 366: 23 devices, 23 links | 4302837 cycles = 53.785 ms | found 3 of 3 attackers, 0 false alarms | same as PyTorch: 23/23
+window 373: 21 devices, 24 links | 3945033 cycles = 49.313 ms | found 3 of 3 attackers, 0 false alarms | same as PyTorch: 21/21
+window 527: 21 devices, 19 links | 3917803 cycles = 48.973 ms | found 0 of 1 attackers, 0 false alarms | same as PyTorch: 21/21
+RESULT: PASS (same decisions as PyTorch)
+```
+Keil setup, the Stellaris ICDI driver, the EduBase-V2 LCD and troubleshooting are in [`10_arm_cortex/README.md`](10_arm_cortex/README.md).
+
+---
+
+## Research workflow at a glance
+
+Follow the experiments in this scientific order. Each stage links to its own README, where the purpose, relevant scripts, commands, figures, and reported results are documented.
+
+| Stage | Research question | Start here |
+|---|---|---|
+| 1. Synthetic network | Do graph links help on a controlled example? | [01_synthetic_network](01_synthetic_network/README.md) |
+| 2. Real-data preparation | How are raw flows cleaned, audited, and converted into device graphs? | [02_real_data](02_real_data/README.md) |
+| 3. Compromised-device detection | Which models detect devices involved in unseen attacks? | [03_find_hacked_devices](03_find_hacked_devices/README.md) |
+| 4. Connection classification | Can individual network connections be classified as malicious? | [04_classify_connections](04_classify_connections/README.md) |
+| 5. Cross-network generalization | Does a model transfer to a different dataset and network? | [08_cross_dataset](08_cross_dataset/README.md) |
+| 6. Model optimization | Can the selected models be compressed for edge use? | [05_model_optimization](05_model_optimization/README.md) |
+| 7. Embedded deployment | Does inference work on the ARM Cortex-M4F board? | [10_arm_cortex](10_arm_cortex/README.md) |
+| 8. Monitoring | Can recorded traffic be replayed and observed through a dashboard? | [09_live_monitoring](09_live_monitoring/README.md) |
+| 9. Graph exploration | How can a sample device network be explored in Neo4j? | [07_neo4j](07_neo4j/README.md) |
+| 10. Consolidated evaluation | Where are the result tables, confidence intervals, and figure-generation scripts? | [06_results](06_results/README.md) |
+
+**Important:** the existing numbered directory names are retained so current scripts, commands, and relative paths continue to work. The table above is the recommended research reading order; it does not rename folders or change executable code.
+
+## Repository structure
+
+The numbered folders follow the research workflow. Each stage README explains its purpose, inputs, processing, evidence to inspect, and hand-off to the next stage. Stage-local `results/` and `figures/` folders contain copies of the matching shared artifacts so readers can inspect the evidence without leaving the stage.
+
+```
+01_synthetic_network/     Step 1   synthetic network generation, training and comparison
+02_real_data/             Step 2   real-data preparation, audits, graph construction and entropy
+03_find_hacked_devices/   Step 3   device-level compromised-device detection and ablations
+04_classify_connections/  Step 4   connection-level attack classification
+05_model_optimization/    Step 5   compression, edge conversion, simulation and demo
+06_results/               Step 6   consolidated evaluation figures and result summaries
+07_neo4j/                 Step 7   graph exploration/export using Neo4j
+08_cross_dataset/         Step 8   generalization to a separate dataset/network
+09_live_monitoring/       Step 9   live replay, detector, Prometheus and Grafana
+10_arm_cortex/            Step 10  C99 inference on the Tiva C LaunchPad (+ EduBase-V2 LCD)
+
+Each numbered stage may contain:
+  README.md       stage overview and research-methodology hand-off
+  results/        copies of relevant result tables, audit files and logs (where available)
+  figures/        copies of relevant plots (where available)
+  data/ or models/ stage-specific supporting artifacts when relevant
+
+Shared source locations are intentionally retained for backward compatibility with existing scripts:
+results/    canonical experiment outputs and logs; scripts may continue writing here
+figures/    canonical generated figures used by the root README and scripts
+models/     canonical trained/exported models
+examples/   demo input window
+data/       dataset instructions and synthetic network data
+scripts/     run_all.ps1 / run_all.sh: experiment orchestration
+
+**Important:** stage-local artifact files are copies for easier reading, not a second source of truth. If you rerun experiments, check the canonical `results/`, `figures/`, `models/` and `data/` locations first; refresh the stage copies when outputs change. No Python/C source, tests, model weights, datasets, or original result files were modified by this organization pass.
+
+Shared reusable utilities live under `src/gnn_iot/`; lightweight unit tests live under
+`tests/`. The numbered folders remain the paper-style experimental pipeline and keep their
+existing scripts and command-line interfaces. `pyproject.toml` defines the Python package,
+and `.github/workflows/ci.yml` validates syntax and shared utilities on every push and pull request.
+
+## Code map
+
+| Idea | File | Where |
+|---|---|---|
+| Building the synthetic network | `01_synthetic_network/build_network.py` | the whole file |
+| GCN and GAT (synthetic) | `01_synthetic_network/models.py` | `class GCN`, `class GAT` |
+| Cross-validation | `01_synthetic_network/train_and_compare.py` | `RepeatedStratifiedKFold` |
+| Early stopping on the synthetic network | `01_synthetic_network/models.py` | `train_gnn_early_stop` |
+| Leakage audit | `02_real_data/check_leakage.py` | the whole file |
+| Heterophily (who the attackers' neighbours are) | `02_real_data/check_heterophily.py` | the whole file |
+| Entropy features | `02_real_data/add_entropy_features.py` | `entropy_by`, `hist_entropy` |
+| Building a graph from real traffic | `02_real_data/build_device_graphs.py` | the loop over windows in `main` |
+| Removing the TTL shortcut | `02_real_data/check_ttl.py` | the whole file |
+| GCN, GAT, GraphSAGE (message passing) | `03_find_hacked_devices/train_device_models.py` | `class GNN` |
+| Zero-day split (train on the past, test on the future) | `03_find_hacked_devices/train_device_models.py` | `window_parts` |
+| Class weights (attacks are rare) | `03_find_hacked_devices/train_device_models.py` | `train_gnn` |
+| **Overfitting:** L2 weight decay, dropout, early stopping | `03_find_hacked_devices/train_device_models.py` | `train_gnn` and `GNN.forward` (comments mark each one) |
+| Training curves (epochs) | `03_find_hacked_devices/training_curves.py` | the whole file |
+| MCC and false alarms | `03_find_hacked_devices/train_device_models.py` | `metrics` |
+| SepGNN (own features and neighbours kept apart) | `03_find_hacked_devices/train_device_models.py` | `GNN`, the `"sep"` branch |
+| Hybrid: mean / max / stacking | `03_find_hacked_devices/hybrid_model.py` | `combine` |
+| XGBoost and the rewired / random graphs | `03_find_hacked_devices/graph_ablation.py` | `xgb_fit`, `rewire_degree_preserving`, `random_same_count` |
+| Connection model (E-GraphSAGE) | `04_classify_connections/train_connection_models.py` | `class EdgeGNN`, `train_neural` |
+| Pruning | `05_model_optimization/compress_models.py` | `prune_model` |
+| 8-bit quantization | `05_model_optimization/compression.py` | `quantize_int8` |
+| TensorFlow Lite | `05_model_optimization/convert_to_tflite.py` | the whole file |
+| Gateway simulation | `05_model_optimization/gateway_simulation.py` | the loop over test windows |
+| Cost of cloud vs edge detection | `05_model_optimization/cost_scenario.py` | `main` (steps 1 to 6) |
+| Confidence intervals | `06_results/confidence.py` | the whole file |
+| Neo4j | `07_neo4j/export_to_neo4j.py`, `07_neo4j/import.cypher` | |
+| Cross-dataset test | `08_cross_dataset/cross_dataset_devices.py` | `run_models` |
+| Prometheus metrics | `09_live_monitoring/live_detector.py` | the `Gauge` / `Counter` definitions |
+| Model export to C headers | `10_arm_cortex/export_model_c.py` | the whole file |
+| GraphSAGE in C (neighbour lists, 2 layers, softmax) | `10_arm_cortex/firmware/gnn_infer.c` | `build_neighbours`, `gnn_forward` |
+| Board program (clock, UART, cycle counter, LEDs) | `10_arm_cortex/firmware/main_tm4c.c` | `main` |
+| LCD demo (model re-run live) | `10_arm_cortex/firmware/main_tm4c.c`, `edubase_lcd.c` | `lcd_demo` |
+
+## Verification and reproducibility
+
+- **Saved results reproduce:** the leakage audit, the entropy graph ablation and the hybrid were re-run from scratch and match the saved files (leakage audit byte-identical; graph ablation 40/40 rows and hybrid 96/96 rows with ΔMCC = 0). Record: [`results/reproduction_check.txt`](results/reproduction_check.txt).
+- **One split for every script:** the zero-day split is defined once (`window_parts`) and asserts that the test period starts at 60% or later, so test traffic can never overlap training traffic.
+- **Leakage audit:** no link crosses windows, test traffic is entirely later in time, no test attacker is a copy of a training device ([`results/leakage_audit.txt`](results/leakage_audit.txt)).
+- **Seeds:** the real-traffic models are trained with 4 seeds (exceptions under Limitations); the tables report the mean, and [`results/mcc_ci.csv`](results/mcc_ci.csv) gives confidence intervals.
+- **C against PyTorch:** `host_test.c` (on a PC) and `check_board_output.py` (on the board) compare every device's probability and decision with the PyTorch reference in [`results/arm_reference.csv`](results/arm_reference.csv).
 
 ## Limitations
 
@@ -365,7 +462,8 @@ python 10_arm_cortex/export_model_c.py        # weights + 4 real test windows ->
 - The cross-dataset test covers devices, not single connections.
 - The connection-level GCN and GAT use two seeds instead of four.
 - Live monitoring replays recorded traffic; it is not a capture from a live network.
-- Gateway speed was measured on a laptop CPU. The microcontroller runs 4 stored test windows; it does not build graphs from live traffic.
+- Gateway speed was measured on a laptop CPU.
+- The microcontroller runs 4 stored test windows (at most 64 devices and 512 links per window, limited by 32 KB RAM). Building graphs from live traffic is not done on the microcontroller.
 
 ## Authors
 
@@ -373,4 +471,4 @@ Jana Wasfi and Elaf Qattan. College of Computer Science and Engineering, Taibah 
 
 ## License
 
-Code: MIT ([`LICENSE`](LICENSE)). The NF-ToN-IoT-v3 dataset belongs to its authors; please cite it if you use it.
+Code: MIT ([`LICENSE`](LICENSE)). The NF-ToN-IoT-v3 and NF-BoT-IoT-v3 datasets belong to their authors; please cite them if you use them.

@@ -12,3 +12,10 @@ Show every attacker and the devices it talked to:
 ```cypher
 MATCH (a:Attacker)-[r:TALKS_TO]-(v:Device) RETURN a, r, v
 ```
+
+
+## Methodology role
+
+Neo4j is a supporting graph-inspection/integration component, rather than a separate model-evaluation result. Use it to inspect or present graph relationships as supported by the existing implementation. The core predictive evaluation remains documented in the synthetic, real-data, device-detection, connection-classification, and cross-dataset stages.
+
+For the end-to-end reading order, start at the [repository overview](../README.md). Existing scripts and paths are unchanged.

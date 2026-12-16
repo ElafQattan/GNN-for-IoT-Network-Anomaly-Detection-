@@ -1,0 +1,161 @@
+protocol,seed,model,class,test_flows,train_flows,detection_rate
+random,0,Random Forest,Backdoor,40450,122259,0.9971817058096415
+random,0,Random Forest,Benign,3358049,10074142,0.9711558705665105
+random,0,Random Forest,ddos,827369,2485732,0.9791229789851928
+random,0,Random Forest,dos,40547,122398,0.9037659999506745
+random,0,Random Forest,injection,76101,229361,0.9832590898936939
+random,0,Random Forest,mitm,1226,3584,0.8401305057096248
+random,0,Random Forest,password,318970,957435,0.9831990469323134
+random,0,Random Forest,ransomware,872,2313,0.7373853211009175
+random,0,Random Forest,scanning,271690,814618,0.40358864882770806
+random,0,Random Forest,xss,566711,1701178,0.9929258475660434
+random,0,RF + graph features,Backdoor,40450,122259,0.9983930778739184
+random,0,RF + graph features,Benign,3358049,10074142,0.9841214347974077
+random,0,RF + graph features,ddos,827369,2485732,0.9797671897303379
+random,0,RF + graph features,dos,40547,122398,0.9918859595037858
+random,0,RF + graph features,injection,76101,229361,0.9966623303241745
+random,0,RF + graph features,mitm,1226,3584,0.8393148450244698
+random,0,RF + graph features,password,318970,957435,0.982459165438756
+random,0,RF + graph features,ransomware,872,2313,0.7889908256880734
+random,0,RF + graph features,scanning,271690,814618,0.8811954801428098
+random,0,RF + graph features,xss,566711,1701178,0.9918106406969337
+random,0,MLP (no graph),Backdoor,40450,122259,0.9857107540173053
+random,0,MLP (no graph),Benign,3358049,10074142,0.954773441364316
+random,0,MLP (no graph),ddos,827369,2485732,0.9722965206576509
+random,0,MLP (no graph),dos,40547,122398,0.8813968974276766
+random,0,MLP (no graph),injection,76101,229361,0.9611174623198119
+random,0,MLP (no graph),mitm,1226,3584,0.7267536704730831
+random,0,MLP (no graph),password,318970,957435,0.9982318086340408
+random,0,MLP (no graph),ransomware,872,2313,0.7591743119266054
+random,0,MLP (no graph),scanning,271690,814618,0.36686664949022785
+random,0,MLP (no graph),xss,566711,1701178,0.9853029145366863
+random,0,E-GNN (graph),Backdoor,40450,122259,0.9979728059332509
+random,0,E-GNN (graph),Benign,3358049,10074142,0.9698491594375186
+random,0,E-GNN (graph),ddos,827369,2485732,0.9782430813820677
+random,0,E-GNN (graph),dos,40547,122398,1.0
+random,0,E-GNN (graph),injection,76101,229361,0.9997109105005191
+random,0,E-GNN (graph),mitm,1226,3584,0.9902120717781403
+random,0,E-GNN (graph),password,318970,957435,0.9982192682697433
+random,0,E-GNN (graph),ransomware,872,2313,0.5091743119266054
+random,0,E-GNN (graph),scanning,271690,814618,0.7859251352644558
+random,0,E-GNN (graph),xss,566711,1701178,0.9999947062965074
+random,1,Random Forest,Backdoor,40879,121670,0.9981163922796545
+random,1,Random Forest,Benign,3360024,10076462,0.9716790713399667
+random,1,Random Forest,ddos,827743,2485586,0.9789886474425032
+random,1,Random Forest,dos,40673,121705,0.904334570845524
+random,1,Random Forest,injection,76926,228765,0.986363518186309
+random,1,Random Forest,mitm,1159,3585,0.8403796376186368
+random,1,Random Forest,password,319510,956231,0.9844762292260023
+random,1,Random Forest,ransomware,752,2421,0.7061170212765957
+random,1,Random Forest,scanning,272202,814971,0.3969882660671119
+random,1,Random Forest,xss,567401,1699945,0.9933257079208532
+random,1,RF + graph features,Backdoor,40879,121670,0.9989481151691577
+random,1,RF + graph features,Benign,3360024,10076462,0.9844804679966571
+random,1,RF + graph features,ddos,827743,2485586,0.9797714991247283
+random,1,RF + graph features,dos,40673,121705,0.9925011678509085
+random,1,RF + graph features,injection,76926,228765,0.9961001481943687
+random,1,RF + graph features,mitm,1159,3585,0.8360655737704918
+random,1,RF + graph features,password,319510,956231,0.9838283621795875
+random,1,RF + graph features,ransomware,752,2421,0.7872340425531915
+random,1,RF + graph features,scanning,272202,814971,0.8764998052916584
+random,1,RF + graph features,xss,567401,1699945,0.9915297999122313
+random,1,MLP (no graph),Backdoor,40879,121670,0.9570194965630274
+random,1,MLP (no graph),Benign,3360024,10076462,0.9632797265733816
+random,1,MLP (no graph),ddos,827743,2485586,0.9352866771449593
+random,1,MLP (no graph),dos,40673,121705,0.8898532195805571
+random,1,MLP (no graph),injection,76926,228765,0.965161323869693
+random,1,MLP (no graph),mitm,1159,3585,0.6660914581535806
+random,1,MLP (no graph),password,319510,956231,0.9966730305780727
+random,1,MLP (no graph),ransomware,752,2421,0.660904255319149
+random,1,MLP (no graph),scanning,272202,814971,0.37800603963233187
+random,1,MLP (no graph),xss,567401,1699945,0.9840430312953273
+random,1,E-GNN (graph),Backdoor,40879,121670,0.9970155825729592
+random,1,E-GNN (graph),Benign,3360024,10076462,0.9653594736228075
+random,1,E-GNN (graph),ddos,827743,2485586,0.9782263335358922
+random,1,E-GNN (graph),dos,40673,121705,0.9998770683254248
+random,1,E-GNN (graph),injection,76926,228765,1.0
+random,1,E-GNN (graph),mitm,1159,3585,0.8662640207075065
+random,1,E-GNN (graph),password,319510,956231,0.9925980407498983
+random,1,E-GNN (graph),ransomware,752,2421,0.7965425531914894
+random,1,E-GNN (graph),scanning,272202,814971,0.8333112908795673
+random,1,E-GNN (graph),xss,567401,1699945,0.9999876630460645
+random,2,Random Forest,Backdoor,40648,122136,0.9980564849439086
+random,2,Random Forest,Benign,3361262,10073008,0.9719768943926418
+random,2,Random Forest,ddos,828133,2483347,0.9789526561554726
+random,2,Random Forest,dos,40808,122066,0.9042344638306214
+random,2,Random Forest,injection,76323,228902,0.9846180050574532
+random,2,Random Forest,mitm,1176,3653,0.8537414965986394
+random,2,Random Forest,password,319551,956174,0.984302975111954
+random,2,Random Forest,ransomware,763,2419,0.7588466579292268
+random,2,Random Forest,scanning,271265,816165,0.39633200007372865
+random,2,Random Forest,xss,567363,1699651,0.9935455784039495
+random,2,RF + graph features,Backdoor,40648,122136,0.9984747097028144
+random,2,RF + graph features,Benign,3361262,10073008,0.9840080898186455
+random,2,RF + graph features,ddos,828133,2483347,0.9797894782601345
+random,2,RF + graph features,dos,40808,122066,0.9931140952754361
+random,2,RF + graph features,injection,76323,228902,0.9969602872004507
+random,2,RF + graph features,mitm,1176,3653,0.8698979591836735
+random,2,RF + graph features,password,319551,956174,0.9840432356650425
+random,2,RF + graph features,ransomware,763,2419,0.7785058977719528
+random,2,RF + graph features,scanning,271265,816165,0.8804932446132011
+random,2,RF + graph features,xss,567363,1699651,0.9910903601398047
+random,2,MLP (no graph),Backdoor,40648,122136,0.9859033654792364
+random,2,MLP (no graph),Benign,3361262,10073008,0.950934202689347
+random,2,MLP (no graph),ddos,828133,2483347,0.9717786877228658
+random,2,MLP (no graph),dos,40808,122066,0.8967604391295825
+random,2,MLP (no graph),injection,76323,228902,0.9711489328249676
+random,2,MLP (no graph),mitm,1176,3653,0.7670068027210885
+random,2,MLP (no graph),password,319551,956174,0.9991488056679528
+random,2,MLP (no graph),ransomware,763,2419,0.6854521625163827
+random,2,MLP (no graph),scanning,271265,816165,0.38173372901037733
+random,2,MLP (no graph),xss,567363,1699651,0.9854608072785853
+random,2,E-GNN (graph),Backdoor,40648,122136,0.9977612674670341
+random,2,E-GNN (graph),Benign,3361262,10073008,0.9684201945578774
+random,2,E-GNN (graph),ddos,828133,2483347,0.9783283602996137
+random,2,E-GNN (graph),dos,40808,122066,0.9999264850029406
+random,2,E-GNN (graph),injection,76323,228902,0.9996986491621136
+random,2,E-GNN (graph),mitm,1176,3653,0.9872448979591837
+random,2,E-GNN (graph),password,319551,956174,0.9973713116216191
+random,2,E-GNN (graph),ransomware,763,2419,0.39711664482306686
+random,2,E-GNN (graph),scanning,271265,816165,0.8098317143752419
+random,2,E-GNN (graph),xss,567363,1699651,0.9995734653123309
+random,3,Random Forest,Backdoor,40711,122123,0.9982805629928029
+random,3,Random Forest,Benign,3356773,10076408,0.9714070626759689
+random,3,Random Forest,ddos,827625,2486071,0.9795317927805467
+random,3,Random Forest,dos,40646,121878,0.9019337696206269
+random,3,Random Forest,injection,76824,228594,0.9848094345517026
+random,3,Random Forest,mitm,1221,3626,0.8026208026208026
+random,3,Random Forest,password,319498,956795,0.9841532654351514
+random,3,Random Forest,ransomware,794,2380,0.7367758186397985
+random,3,Random Forest,scanning,271318,815058,0.40348594638026225
+random,3,Random Forest,xss,567214,1700421,0.9928281036786821
+random,3,RF + graph features,Backdoor,40711,122123,0.9984279433077056
+random,3,RF + graph features,Benign,3356773,10076408,0.9839265270544061
+random,3,RF + graph features,ddos,827625,2486071,0.9800912248904999
+random,3,RF + graph features,dos,40646,121878,0.9943905919401663
+random,3,RF + graph features,injection,76824,228594,0.9966026241799437
+random,3,RF + graph features,mitm,1221,3626,0.8116298116298116
+random,3,RF + graph features,password,319498,956795,0.9836399601875442
+random,3,RF + graph features,ransomware,794,2380,0.7556675062972292
+random,3,RF + graph features,scanning,271318,815058,0.8823299596783111
+random,3,RF + graph features,xss,567214,1700421,0.9918408219825322
+random,3,MLP (no graph),Backdoor,40711,122123,0.9851145881948368
+random,3,MLP (no graph),Benign,3356773,10076408,0.9655696110520431
+random,3,MLP (no graph),ddos,827625,2486071,0.9719921462014801
+random,3,MLP (no graph),dos,40646,121878,0.8810215027308961
+random,3,MLP (no graph),injection,76824,228594,0.9642559616786421
+random,3,MLP (no graph),mitm,1221,3626,0.3906633906633907
+random,3,MLP (no graph),password,319498,956795,0.9988888819335332
+random,3,MLP (no graph),ransomware,794,2380,0.6750629722921915
+random,3,MLP (no graph),scanning,271318,815058,0.37159716642463825
+random,3,MLP (no graph),xss,567214,1700421,0.9843445331039079
+random,3,E-GNN (graph),Backdoor,40711,122123,0.9984770700793397
+random,3,E-GNN (graph),Benign,3356773,10076408,0.9753245155391801
+random,3,E-GNN (graph),ddos,827625,2486071,0.9784987162060111
+random,3,E-GNN (graph),dos,40646,121878,0.999975397333071
+random,3,E-GNN (graph),injection,76824,228594,0.9999479329376236
+random,3,E-GNN (graph),mitm,1221,3626,0.9451269451269452
+random,3,E-GNN (graph),password,319498,956795,0.9941658476735379
+random,3,E-GNN (graph),ransomware,794,2380,0.792191435768262
+random,3,E-GNN (graph),scanning,271318,815058,0.7474734444452635
+random,3,E-GNN (graph),xss,567214,1700421,0.9999911849848558

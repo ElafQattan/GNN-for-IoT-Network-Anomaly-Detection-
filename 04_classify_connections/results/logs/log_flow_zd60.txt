@@ -1,0 +1,211 @@
+C:\Users\elafb\Documents\GitHub\gnn-iot-intrusion-detection\gnn_env\lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Dropped features: ['MIN_TTL', 'MAX_TTL']
+Loaded 27,520,260 flows x 44 features | attack share 0.390
+
+=== protocol=temporal  seed=0 ===
+  windows=552  test flows=11,008,104  test attack share=0.574
+  training Random Forest...
+  training RF + graph features...
+  training MLP (no graph)...
+    epoch 01 | train 0.4435 | val 0.4205 | 30s
+    epoch 02 | train 0.3403 | val 0.3665 | 31s
+    epoch 03 | train 0.3136 | val 0.3632 | 31s
+    epoch 04 | train 0.3130 | val 0.3472 | 32s
+    epoch 05 | train 0.3155 | val 0.3471 | 30s
+    epoch 06 | train 0.3034 | val 0.3270 | 30s
+    epoch 07 | train 0.2961 | val 0.3235 | 29s
+    epoch 08 | train 0.2918 | val 0.3211 | 30s
+    epoch 09 | train 0.2894 | val 0.3111 | 32s
+    epoch 10 | train 0.2982 | val 0.3129 | 31s
+    epoch 11 | train 0.2873 | val 0.3133 | 31s
+    epoch 12 | train 0.2865 | val 0.3079 | 30s
+    epoch 13 | train 0.2785 | val 0.3032 | 30s
+    epoch 14 | train 0.2810 | val 0.3221 | 30s
+    epoch 15 | train 0.2877 | val 0.3121 | 30s
+    epoch 16 | train 0.2766 | val 0.3073 | 30s
+    epoch 17 | train 0.2844 | val 0.3090 | 30s
+    epoch 18 | train 0.2732 | val 0.2995 | 30s
+    epoch 19 | train 0.2709 | val 0.3272 | 30s
+    epoch 20 | train 0.2739 | val 0.3230 | 31s
+    epoch 21 | train 0.2715 | val 0.2970 | 32s
+    epoch 22 | train 0.2705 | val 0.2949 | 32s
+    epoch 23 | train 0.2646 | val 0.2980 | 31s
+    epoch 24 | train 0.2699 | val 0.3106 | 31s
+    epoch 25 | train 0.2680 | val 0.2964 | 31s
+    epoch 26 | train 0.2626 | val 0.3012 | 31s
+    epoch 27 | train 0.2655 | val 0.3033 | 31s
+  training E-GNN (graph)...
+    epoch 01 | train 0.4140 | val 0.3143 | 88s
+    epoch 02 | train 0.2751 | val 0.2636 | 87s
+    epoch 03 | train 0.2365 | val 0.3396 | 88s
+    epoch 04 | train 0.2366 | val 0.2653 | 88s
+    epoch 05 | train 0.2234 | val 0.3308 | 86s
+    epoch 06 | train 0.2046 | val 0.2331 | 86s
+    epoch 07 | train 0.2134 | val 0.2453 | 87s
+    epoch 08 | train 0.1891 | val 0.2206 | 88s
+    epoch 09 | train 0.1935 | val 0.2446 | 88s
+    epoch 10 | train 0.1689 | val 0.2360 | 88s
+    epoch 11 | train 0.1724 | val 0.2362 | 88s
+    epoch 12 | train 0.1647 | val 0.2428 | 88s
+    epoch 13 | train 0.1449 | val 0.2491 | 89s
+
+=== protocol=temporal  seed=1 ===
+  windows=552  test flows=11,008,104  test attack share=0.574
+  training Random Forest...
+  training RF + graph features...
+  training MLP (no graph)...
+    epoch 01 | train 0.4807 | val 0.2881 | 28s
+    epoch 02 | train 0.3691 | val 0.2704 | 28s
+    epoch 03 | train 0.3455 | val 0.2470 | 28s
+    epoch 04 | train 0.3473 | val 0.2467 | 28s
+    epoch 05 | train 0.3307 | val 0.2528 | 28s
+    epoch 06 | train 0.3230 | val 0.2439 | 28s
+    epoch 07 | train 0.3242 | val 0.2531 | 29s
+    epoch 08 | train 0.3256 | val 0.2424 | 29s
+    epoch 09 | train 0.3285 | val 0.2650 | 28s
+    epoch 10 | train 0.3117 | val 0.2378 | 30s
+    epoch 11 | train 0.3152 | val 0.2365 | 30s
+    epoch 12 | train 0.3124 | val 0.2301 | 30s
+    epoch 13 | train 0.3058 | val 0.2377 | 30s
+    epoch 14 | train 0.3105 | val 0.2322 | 29s
+    epoch 15 | train 0.3001 | val 0.2297 | 29s
+    epoch 16 | train 0.2984 | val 0.2326 | 28s
+    epoch 17 | train 0.3022 | val 0.2242 | 29s
+    epoch 18 | train 0.2949 | val 0.2248 | 29s
+    epoch 19 | train 0.2964 | val 0.2295 | 29s
+    epoch 20 | train 0.2934 | val 0.2340 | 29s
+    epoch 21 | train 0.2900 | val 0.2196 | 30s
+    epoch 22 | train 0.2813 | val 0.2180 | 31s
+    epoch 23 | train 0.2928 | val 0.2297 | 31s
+    epoch 24 | train 0.2870 | val 0.2225 | 31s
+    epoch 25 | train 0.2856 | val 0.2221 | 31s
+    epoch 26 | train 0.2892 | val 0.2273 | 31s
+    epoch 27 | train 0.2800 | val 0.2342 | 30s
+  training E-GNN (graph)...
+    epoch 01 | train 0.4211 | val 0.2220 | 82s
+    epoch 02 | train 0.2917 | val 0.2053 | 82s
+    epoch 03 | train 0.2471 | val 0.2050 | 85s
+    epoch 04 | train 0.2722 | val 0.1952 | 83s
+    epoch 05 | train 0.2417 | val 0.2000 | 81s
+    epoch 06 | train 0.2143 | val 0.2005 | 83s
+    epoch 07 | train 0.2334 | val 0.1554 | 85s
+    epoch 08 | train 0.2155 | val 0.1639 | 82s
+    epoch 09 | train 0.1984 | val 0.2041 | 84s
+    epoch 10 | train 0.1993 | val 0.1932 | 83s
+    epoch 11 | train 0.2032 | val 0.2405 | 85s
+    epoch 12 | train 0.1816 | val 0.1503 | 97s
+    epoch 13 | train 0.1703 | val 0.1705 | 97s
+    epoch 14 | train 0.1668 | val 0.1656 | 98s
+    epoch 15 | train 0.1633 | val 0.1718 | 98s
+    epoch 16 | train 0.1635 | val 0.1794 | 100s
+    epoch 17 | train 0.1922 | val 0.1577 | 76s
+
+=== protocol=temporal  seed=2 ===
+  windows=552  test flows=11,008,104  test attack share=0.574
+  training Random Forest...
+  training RF + graph features...
+  training MLP (no graph)...
+    epoch 01 | train 0.4524 | val 0.3682 | 27s
+    epoch 02 | train 0.3385 | val 0.3393 | 26s
+    epoch 03 | train 0.3155 | val 0.3266 | 26s
+    epoch 04 | train 0.3181 | val 0.3147 | 26s
+    epoch 05 | train 0.3025 | val 0.3078 | 25s
+    epoch 06 | train 0.3068 | val 0.3089 | 25s
+    epoch 07 | train 0.2986 | val 0.3011 | 26s
+    epoch 08 | train 0.2996 | val 0.3030 | 26s
+    epoch 09 | train 0.2943 | val 0.3012 | 26s
+    epoch 10 | train 0.2937 | val 0.2962 | 26s
+    epoch 11 | train 0.2863 | val 0.2972 | 26s
+    epoch 12 | train 0.2854 | val 0.2938 | 23s
+    epoch 13 | train 0.2886 | val 0.2849 | 25s
+    epoch 14 | train 0.2850 | val 0.2921 | 25s
+    epoch 15 | train 0.2846 | val 0.2864 | 24s
+    epoch 16 | train 0.2774 | val 0.2800 | 14s
+    epoch 17 | train 0.2811 | val 0.2839 | 15s
+    epoch 18 | train 0.2823 | val 0.2895 | 15s
+    epoch 19 | train 0.2785 | val 0.2999 | 14s
+    epoch 20 | train 0.2747 | val 0.2853 | 14s
+    epoch 21 | train 0.2756 | val 0.2935 | 14s
+  training E-GNN (graph)...
+    epoch 01 | train 0.3874 | val 0.2990 | 51s
+    epoch 02 | train 0.2816 | val 0.2508 | 48s
+    epoch 03 | train 0.2415 | val 0.2527 | 49s
+    epoch 04 | train 0.2569 | val 0.2205 | 48s
+    epoch 05 | train 0.2325 | val 0.2178 | 48s
+    epoch 06 | train 0.2300 | val 0.2330 | 54s
+    epoch 07 | train 0.2116 | val 0.2055 | 52s
+    epoch 08 | train 0.2016 | val 0.2096 | 48s
+    epoch 09 | train 0.2098 | val 0.2325 | 48s
+    epoch 10 | train 0.2019 | val 0.2023 | 48s
+    epoch 11 | train 0.1927 | val 0.1940 | 47s
+    epoch 12 | train 0.1840 | val 0.1990 | 46s
+    epoch 13 | train 0.1888 | val 0.1918 | 42s
+    epoch 14 | train 0.1734 | val 0.2174 | 42s
+    epoch 15 | train 0.1776 | val 0.2005 | 42s
+    epoch 16 | train 0.1671 | val 0.1857 | 49s
+    epoch 17 | train 0.1676 | val 0.2283 | 48s
+    epoch 18 | train 0.1604 | val 0.2236 | 49s
+    epoch 19 | train 0.1507 | val 0.2283 | 49s
+    epoch 20 | train 0.1419 | val 0.1939 | 49s
+    epoch 21 | train 0.1455 | val 0.2103 | 49s
+
+=== protocol=temporal  seed=3 ===
+  windows=552  test flows=11,008,104  test attack share=0.574
+  training Random Forest...
+  training RF + graph features...
+  training MLP (no graph)...
+    epoch 01 | train 0.4530 | val 0.2838 | 17s
+    epoch 02 | train 0.3543 | val 0.2664 | 18s
+    epoch 03 | train 0.3404 | val 0.2646 | 17s
+    epoch 04 | train 0.3349 | val 0.2620 | 18s
+    epoch 05 | train 0.3216 | val 0.2633 | 18s
+    epoch 06 | train 0.3164 | val 0.2522 | 18s
+    epoch 07 | train 0.3095 | val 0.2578 | 18s
+    epoch 08 | train 0.3135 | val 0.2423 | 17s
+    epoch 09 | train 0.3071 | val 0.2415 | 15s
+    epoch 10 | train 0.3011 | val 0.2609 | 14s
+    epoch 11 | train 0.2967 | val 0.2592 | 14s
+    epoch 12 | train 0.2984 | val 0.2406 | 14s
+    epoch 13 | train 0.2928 | val 0.2421 | 15s
+    epoch 14 | train 0.2984 | val 0.2485 | 15s
+    epoch 15 | train 0.2863 | val 0.2433 | 14s
+    epoch 16 | train 0.2821 | val 0.2437 | 14s
+    epoch 17 | train 0.2857 | val 0.2445 | 14s
+  training E-GNN (graph)...
+    epoch 01 | train 0.4169 | val 0.2384 | 49s
+    epoch 02 | train 0.2921 | val 0.2029 | 49s
+    epoch 03 | train 0.2650 | val 0.2148 | 49s
+    epoch 04 | train 0.2490 | val 0.2146 | 49s
+    epoch 05 | train 0.2339 | val 0.1879 | 50s
+    epoch 06 | train 0.2119 | val 0.1952 | 49s
+    epoch 07 | train 0.2044 | val 0.2210 | 49s
+    epoch 08 | train 0.2094 | val 0.1984 | 51s
+    epoch 09 | train 0.1884 | val 0.3522 | 50s
+    epoch 10 | train 0.1921 | val 0.2073 | 51s
+
+====================================================================================================
+TEST RESULTS (mean +/- std; seeds per protocol: {'temporal': 4})
+====================================================================================================
+Protocol  Model                                 Acc         BalAcc           Prec         Recall             F1            MCC        ROC-AUC         PR-AUC
+temporal  Random Forest                0.880+/-0.02   0.880+/-0.02   0.959+/-0.00   0.793+/-0.04   0.868+/-0.02   0.773+/-0.03   0.967+/-0.00   0.956+/-0.00
+temporal  RF + graph features          0.856+/-0.02   0.855+/-0.02   0.956+/-0.00   0.744+/-0.04   0.836+/-0.03   0.729+/-0.03   0.962+/-0.00   0.942+/-0.00
+temporal  MLP (no graph)               0.820+/-0.04   0.819+/-0.04   0.903+/-0.00   0.715+/-0.09   0.796+/-0.05   0.656+/-0.06   0.934+/-0.01   0.890+/-0.01
+temporal  E-GNN (graph)                0.833+/-0.05   0.832+/-0.05   0.898+/-0.02   0.748+/-0.10   0.814+/-0.06   0.676+/-0.09   0.918+/-0.01   0.874+/-0.01
+
+====================================================================================================
+GRAPH GAIN (E-GNN minus MLP, same features) - the paper's key comparison
+====================================================================================================
+  temporal               E-GNN - MLP: dMCC = +0.021  dPR-AUC = -0.016   |   RF+graph - RF: dMCC = -0.043  dPR-AUC = -0.014
+
+====================================================================================================
+PER-CLASS DETECTION RATE (test set, mean over seeds)  * = class absent from training
+====================================================================================================
+  temporal  Backdoor*       test=   203,384  E-GNN (graph)=0.153  MLP (no graph)=0.552  RF + graph features=0.015  Random Forest=0.000  
+  temporal  Benign          test= 4,692,982  E-GNN (graph)=0.917  MLP (no graph)=0.924  RF + graph features=0.966  Random Forest=0.967  
+  temporal  mitm*           test=     6,013  E-GNN (graph)=0.405  MLP (no graph)=0.260  RF + graph features=0.006  Random Forest=0.165  
+  temporal  password*       test= 1,594,777  E-GNN (graph)=0.722  MLP (no graph)=0.645  RF + graph features=0.759  Random Forest=0.763  
+  temporal  ransomware*     test=     3,971  E-GNN (graph)=0.005  MLP (no graph)=0.138  RF + graph features=0.007  Random Forest=0.214  
+  temporal  xss*            test= 2,834,435  E-GNN (graph)=0.807  MLP (no graph)=0.767  RF + graph features=0.791  Random Forest=0.869  
+
+Saved: results\nf_ton_iot_v3_results_zd60.csv, results\nf_ton_iot_v3_per_class_zd60.csv
