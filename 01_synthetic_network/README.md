@@ -56,3 +56,7 @@ This is the controlled validation stage; it is not the final claim about real-wo
 - **Next:** [Step 2 — Real-world data preparation](../02_real_data/README.md), where data quality, temporal leakage, and entropy features are examined.
 
 The scripts and their output paths remain in their existing locations; this documentation change does not alter code or test files.
+
+## Artifact location
+
+This stage folder includes stage-local copies of relevant outputs from the repository-level `results/` directory (and, where applicable, `figures/`). The repository-level files remain the canonical outputs for compatibility with existing scripts. If experiments are rerun, compare these copies with the current shared outputs before relying on them.
