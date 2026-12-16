@@ -376,40 +376,55 @@ Follow the experiments in this scientific order. Each stage links to its own REA
 
 ## Repository structure
 
-The numbered folders follow the research workflow. Each stage README explains its purpose, inputs, processing, evidence to inspect, and hand-off to the next stage. Stage-local `results/` and `figures/` folders contain copies of the matching shared artifacts so readers can inspect the evidence without leaving the stage.
+The project is organized by research workflow. Keep source code in each numbered stage, shared reusable code in `src/gnn_iot/`, tests in `tests/`, and final paper-ready outputs in the root `results/` and `figures/` folders.
 
+```text
+GNN-for-IoT-Network-Anomaly-Detection/
+├── README.md                 # Project overview, headline results, setup and navigation
+├── requirements.txt          # Main Python environment
+├── requirements-tflite.txt   # Optional TensorFlow Lite environment
+├── pyproject.toml            # Python package configuration
+├── LICENSE
+├── .github/workflows/        # Continuous integration checks
+│
+├── 01_synthetic_network/     # Small synthetic graph experiment
+├── 02_real_data/             # Real dataset preparation and graph building
+├── 03_find_hacked_devices/   # Device-level detection and zero-day experiments
+├── 04_classify_connections/  # Connection-level detection
+├── 05_model_optimization/    # Compression, edge demo and gateway simulation
+├── 06_results/               # Aggregate results and generate final figures
+├── 07_neo4j/                 # Optional graph exploration/export
+├── 08_cross_dataset/         # Evaluation on a second network/dataset
+├── 09_live_monitoring/       # Optional monitoring demo (Prometheus/Grafana)
+├── 10_arm_cortex/            # C inference and Tiva C firmware
+│
+├── src/gnn_iot/              # Shared reusable Python utilities
+├── tests/                    # Lightweight automated tests
+├── scripts/                  # End-to-end experiment runners (Windows/Linux)
+├── data/                     # Small synthetic data and dataset instructions
+├── examples/                 # Small demo input window
+├── models/                   # Shared/canonical exported model files
+├── results/                  # Canonical experiment results, CSVs and logs
+└── figures/                  # Canonical figures referenced by the root README
 ```
-01_synthetic_network/     Step 1   synthetic network generation, training and comparison
-02_real_data/             Step 2   real-data preparation, audits, graph construction and entropy
-03_find_hacked_devices/   Step 3   device-level compromised-device detection and ablations
-04_classify_connections/  Step 4   connection-level attack classification
-05_model_optimization/    Step 5   compression, edge conversion, simulation and demo
-06_results/               Step 6   consolidated evaluation figures and result summaries
-07_neo4j/                 Step 7   graph exploration/export using Neo4j
-08_cross_dataset/         Step 8   generalization to a separate dataset/network
-09_live_monitoring/       Step 9   live replay, detector, Prometheus and Grafana
-10_arm_cortex/            Step 10  C99 inference on the Tiva C LaunchPad (+ EduBase-V2 LCD)
 
-Each numbered stage may contain:
-  README.md       stage overview and research-methodology hand-off
-  results/        copies of relevant result tables, audit files and logs (where available)
-  figures/        copies of relevant plots (where available)
-  data/ or models/ stage-specific supporting artifacts when relevant
+### Where to look first
 
-Shared source locations are intentionally retained for backward compatibility with existing scripts:
-results/    canonical experiment outputs and logs; scripts may continue writing here
-figures/    canonical generated figures used by the root README and scripts
-models/     canonical trained/exported models
-examples/   demo input window
-data/       dataset instructions and synthetic network data
-scripts/     run_all.ps1 / run_all.sh: experiment orchestration
+- **To understand the method:** read this README, then stages 02 → 03 → 04.
+- **To run a small demo without downloading the full dataset:** run `python 05_model_optimization/demo.py`.
+- **To reproduce experiments:** follow the stage README files and use `scripts/run_all.ps1` or `scripts/run_all.sh`.
+- **To inspect final evidence:** start with `results/README.md` and `figures/README.md`.
+- **To check edge deployment:** read `10_arm_cortex/README.md`.
 
-**Important:** stage-local artifact files are copies for easier reading, not a second source of truth. If you rerun experiments, check the canonical `results/`, `figures/`, `models/` and `data/` locations first; refresh the stage copies when outputs change. No Python/C source, tests, model weights, datasets, or original result files were modified by this organization pass.
+### File organization rules
 
-Shared reusable utilities live under `src/gnn_iot/`; lightweight unit tests live under
-`tests/`. The numbered folders remain the paper-style experimental pipeline and keep their
-existing scripts and command-line interfaces. `pyproject.toml` defines the Python package,
-and `.github/workflows/ci.yml` validates syntax and shared utilities on every push and pull request.
+1. The numbered folders are the experimental workflow; keep their scripts and relative paths unchanged unless all callers are updated together.
+2. Root `results/`, `figures/`, and `models/` are the shared/canonical locations used by current scripts and the main README.
+3. Stage-local `results/` and `figures/` are convenience copies for reading a particular experiment. Do not treat these copies as the authoritative output when rerunning a script.
+4. Keep the dataset itself out of Git when it is large or covered by dataset distribution terms; document how to obtain it in `data/README.md`.
+5. Do not move or delete existing results, model weights, firmware files, or experiment scripts as part of a documentation-only cleanup.
+
+Shared source utilities are in `src/gnn_iot/`; tests are in `tests/`. The numbered folders remain the research pipeline and preserve their existing command-line interfaces. `pyproject.toml` defines the Python package, and `.github/workflows/ci.yml` checks Python syntax and shared utilities on pushes and pull requests.
 
 ## Code map
 
