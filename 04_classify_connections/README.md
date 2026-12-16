@@ -11,3 +11,13 @@ Here every connection (flow) is classified as normal or attack, using the two de
 **Result (zero-day):** GCN finds 90.6% of the attack connections, Random Forest 79.3%.
 
 This step takes several hours (6 runs); the exact commands are in [`scripts/run_all.ps1`](../scripts/run_all.ps1).
+
+## Research workflow
+
+**Question.** Can the detector classify each individual flow, rather than assigning one label to a device snapshot?
+
+**Method.** Train edge/connection models and classical baselines using the connection features and endpoint information. Evaluate on the existing known-attack and time-ordered zero-day protocols.
+
+**Metrics.** Compare attack recall and MCC with false-alarm behaviour; high recall alone does not establish that a model is reliable.
+
+**Artifacts.** The current training script writes result tables to the shared `results/` directory. Its code and output paths are unchanged.
