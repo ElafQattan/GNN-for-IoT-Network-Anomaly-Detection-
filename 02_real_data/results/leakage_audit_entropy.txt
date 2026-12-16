@@ -1,0 +1,30 @@
+Leakage audit: data_raw/nf-ton-iot-v3/node_graphs_entropy.npz
+  devices: 59,951 | TRAIN 33,214 | zero-day TEST 20,397 (276 unseen-attack devices)
+
+1. Split integrity
+  last TRAIN/VAL flow time <= first TEST flow time : True
+  links joining two different windows              : 0
+
+2. Exact repeats (TEST device vector identical to a TRAIN device vector)
+  all TEST devices      : 0.0%
+  TEST attackers        : 0.0%
+  TEST normal devices   : 0.0%
+
+3. Identity overlap (same IP address in TRAIN and TEST)
+  TEST attacker snapshots whose IP was an attacker in TRAIN : 95.7%
+  TEST attacker snapshots whose IP was only normal in TRAIN  : 0.4%
+  distinct attacker IPs in TRAIN: 24, in TEST: 14
+  (IP addresses are NOT model inputs; this only says the same machines attack again.)
+
+4. Single-feature depth-3 trees on the zero-day TEST set (flag: MCC > 0.5)
+  in_H_dst_port                            MCC  0.661  recall 67.8%  FPR  0.5%  <-- shortcut candidate
+  out_RETRANSMITTED_OUT_BYTES              MCC  0.572  recall 73.2%  FPR  1.2%  <-- shortcut candidate
+  out_RETRANSMITTED_OUT_PKTS               MCC  0.571  recall 73.2%  FPR  1.2%  <-- shortcut candidate
+  out_DNS_TTL_ANSWER                       MCC  0.552  recall 83.0%  FPR  1.9%  <-- shortcut candidate
+  out_ICMP_IPV4_TYPE                       MCC  0.538  recall 86.2%  FPR  2.2%  <-- shortcut candidate
+  out_ICMP_TYPE                            MCC  0.538  recall 86.6%  FPR  2.3%  <-- shortcut candidate
+  out_RETRANSMITTED_IN_PKTS                MCC  0.520  recall 78.6%  FPR  2.0%  <-- shortcut candidate
+  out_RETRANSMITTED_IN_BYTES               MCC  0.519  recall 79.0%  FPR  2.0%  <-- shortcut candidate
+  in_DNS_QUERY_TYPE                        MCC  0.430  recall 50.7%  FPR  1.1%
+  out_NUM_PKTS_512_TO_1024_BYTES           MCC  0.425  recall 84.8%  FPR  4.0%
+  features flagged: 8 of 104

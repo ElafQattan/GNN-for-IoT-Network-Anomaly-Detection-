@@ -1,0 +1,91 @@
+C:\Users\elafb\Documents\GitHub\gnn-iot-intrusion-detection\gnn_env\lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Dropped features: ['MIN_TTL', 'MAX_TTL']
+Loaded 27,520,260 flows x 44 features | attack share 0.390
+
+=== protocol=temporal  seed=0 ===
+  windows=552  test flows=11,008,104  test attack share=0.574
+  training E-GAT (graph)...
+    epoch 01 | train 0.4077 | val 0.2850 | 98s
+    epoch 02 | train 0.2502 | val 0.2739 | 106s
+    epoch 03 | train 0.2161 | val 0.3274 | 106s
+    epoch 04 | train 0.2085 | val 0.2303 | 73s
+    epoch 05 | train 0.2066 | val 0.2860 | 77s
+    epoch 06 | train 0.1777 | val 0.2392 | 69s
+    epoch 07 | train 0.1642 | val 0.2468 | 97s
+    epoch 08 | train 0.1578 | val 0.2442 | 81s
+    epoch 09 | train 0.1870 | val 0.2187 | 88s
+    epoch 10 | train 0.1543 | val 0.2563 | 98s
+    epoch 11 | train 0.1544 | val 0.2384 | 100s
+    epoch 12 | train 0.1420 | val 0.2419 | 97s
+    epoch 13 | train 0.1334 | val 0.2529 | 104s
+    epoch 14 | train 0.1294 | val 0.2661 | 105s
+  training E-GCN (graph)...
+    epoch 01 | train 0.4118 | val 0.3598 | 88s
+    epoch 02 | train 0.2795 | val 0.2943 | 91s
+    epoch 03 | train 0.2520 | val 0.2949 | 93s
+    epoch 04 | train 0.2389 | val 0.2729 | 90s
+    epoch 05 | train 0.2332 | val 0.3081 | 87s
+    epoch 06 | train 0.2100 | val 0.2550 | 90s
+    epoch 07 | train 0.1950 | val 0.2537 | 92s
+    epoch 08 | train 0.1967 | val 0.2594 | 53s
+    epoch 09 | train 0.1872 | val 0.2556 | 49s
+    epoch 10 | train 0.1879 | val 0.2607 | 48s
+    epoch 11 | train 0.1658 | val 0.2701 | 46s
+    epoch 12 | train 0.1618 | val 0.2861 | 42s
+
+=== protocol=temporal  seed=1 ===
+  windows=552  test flows=11,008,104  test attack share=0.574
+  training E-GAT (graph)...
+    epoch 01 | train 0.4245 | val 0.2179 | 93s
+    epoch 02 | train 0.3156 | val 0.2092 | 92s
+    epoch 03 | train 0.2645 | val 0.1814 | 92s
+    epoch 04 | train 0.2484 | val 0.1862 | 91s
+    epoch 05 | train 0.2157 | val 0.1846 | 94s
+    epoch 06 | train 0.2103 | val 0.1852 | 92s
+    epoch 07 | train 0.1891 | val 0.2068 | 91s
+    epoch 08 | train 0.1864 | val 0.1774 | 71s
+    epoch 09 | train 0.2215 | val 0.1889 | 51s
+    epoch 10 | train 0.1844 | val 0.1800 | 47s
+    epoch 11 | train 0.1738 | val 0.1688 | 51s
+    epoch 12 | train 0.1548 | val 0.1751 | 48s
+    epoch 13 | train 0.1489 | val 0.1782 | 44s
+    epoch 14 | train 0.1441 | val 0.2082 | 48s
+    epoch 15 | train 0.1446 | val 0.1979 | 49s
+    epoch 16 | train 0.1390 | val 0.1940 | 50s
+  training E-GCN (graph)...
+    epoch 01 | train 0.4379 | val 0.2446 | 44s
+    epoch 02 | train 0.3081 | val 0.1981 | 46s
+    epoch 03 | train 0.2687 | val 0.1803 | 45s
+    epoch 04 | train 0.2598 | val 0.2022 | 48s
+    epoch 05 | train 0.2462 | val 0.1970 | 48s
+    epoch 06 | train 0.2149 | val 0.1738 | 49s
+    epoch 07 | train 0.2216 | val 0.1597 | 48s
+    epoch 08 | train 0.2056 | val 0.1672 | 49s
+    epoch 09 | train 0.2054 | val 0.1836 | 49s
+    epoch 10 | train 0.1891 | val 0.2094 | 49s
+    epoch 11 | train 0.1961 | val 0.1794 | 49s
+    epoch 12 | train 0.1808 | val 0.1858 | 50s
+
+====================================================================================================
+TEST RESULTS (mean +/- std; seeds per protocol: {'temporal': 2})
+====================================================================================================
+Protocol  Model                                 Acc         BalAcc           Prec         Recall             F1            MCC        ROC-AUC         PR-AUC
+temporal  E-GAT (graph)                0.774+/-0.04   0.773+/-0.04   0.864+/-0.02   0.646+/-0.08   0.738+/-0.06   0.566+/-0.07   0.876+/-0.03   0.830+/-0.01
+temporal  E-GCN (graph)                0.888+/-0.02   0.888+/-0.02   0.874+/-0.01   0.906+/-0.03   0.889+/-0.02   0.777+/-0.04   0.911+/-0.01   0.877+/-0.01
+
+====================================================================================================
+GRAPH GAIN (E-GNN minus MLP, same features) - the paper's key comparison
+====================================================================================================
+
+====================================================================================================
+PER-CLASS DETECTION RATE (test set, mean over seeds)  * = class absent from training
+====================================================================================================
+  temporal  Backdoor*       test=   203,384  E-GAT (graph)=0.000  E-GCN (graph)=0.000  
+  temporal  Benign          test= 4,692,982  E-GAT (graph)=0.901  E-GCN (graph)=0.870  
+  temporal  mitm*           test=     6,013  E-GAT (graph)=0.275  E-GCN (graph)=0.335  
+  temporal  password*       test= 1,594,777  E-GAT (graph)=0.847  E-GCN (graph)=0.903  
+  temporal  ransomware*     test=     3,971  E-GAT (graph)=0.027  E-GCN (graph)=0.007  
+  temporal  xss*            test= 2,834,435  E-GAT (graph)=0.581  E-GCN (graph)=0.975  
+
+Saved: results\nf_ton_iot_v3_results_zd60_gat_gcn.csv, results\nf_ton_iot_v3_per_class_zd60_gat_gcn.csv

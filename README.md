@@ -354,32 +354,56 @@ Keil setup, the Stellaris ICDI driver, the EduBase-V2 LCD and troubleshooting ar
 
 ---
 
+## Research workflow at a glance
+
+Follow the experiments in this scientific order. Each stage links to its own README, where the purpose, relevant scripts, commands, figures, and reported results are documented.
+
+| Stage | Research question | Start here |
+|---|---|---|
+| 1. Synthetic network | Do graph links help on a controlled example? | [01_synthetic_network](01_synthetic_network/README.md) |
+| 2. Real-data preparation | How are raw flows cleaned, audited, and converted into device graphs? | [02_real_data](02_real_data/README.md) |
+| 3. Compromised-device detection | Which models detect devices involved in unseen attacks? | [03_find_hacked_devices](03_find_hacked_devices/README.md) |
+| 4. Connection classification | Can individual network connections be classified as malicious? | [04_classify_connections](04_classify_connections/README.md) |
+| 5. Cross-network generalization | Does a model transfer to a different dataset and network? | [08_cross_dataset](08_cross_dataset/README.md) |
+| 6. Model optimization | Can the selected models be compressed for edge use? | [05_model_optimization](05_model_optimization/README.md) |
+| 7. Embedded deployment | Does inference work on the ARM Cortex-M4F board? | [10_arm_cortex](10_arm_cortex/README.md) |
+| 8. Monitoring | Can recorded traffic be replayed and observed through a dashboard? | [09_live_monitoring](09_live_monitoring/README.md) |
+| 9. Graph exploration | How can a sample device network be explored in Neo4j? | [07_neo4j](07_neo4j/README.md) |
+| 10. Consolidated evaluation | Where are the result tables, confidence intervals, and figure-generation scripts? | [06_results](06_results/README.md) |
+
+**Important:** the existing numbered directory names are retained so current scripts, commands, and relative paths continue to work. The table above is the recommended research reading order; it does not rename folders or change executable code.
+
 ## Repository structure
 
-One folder per step, numbered in the order the work was done. Every folder has its own README.
+The numbered folders follow the research workflow. Each stage README explains its purpose, inputs, processing, evidence to inspect, and hand-off to the next stage. Stage-local `results/` and `figures/` folders contain copies of the matching shared artifacts so readers can inspect the evidence without leaving the stage.
 
 ```
-01_synthetic_network/     Step 1   the course task: a 100-device network built from scratch
-02_real_data/             Step 2   dataset preparation, checks, leakage audit, device graphs, entropy features
-03_find_hacked_devices/   Step 3   device-level models: GNNs vs trees, graph ablation, hybrid (main zero-day work)
-04_classify_connections/  Step 4   connection-level models (edge classification, E-GraphSAGE)
-05_model_optimization/    Step 5   pruning, 8-bit quantization, TensorFlow Lite, gateway simulation, demo
-06_results/               Step 6   collects results/ and draws figures/
-07_neo4j/                 Step 7   one real window as a Neo4j graph
-08_cross_dataset/         Step 8   train on NF-ToN-IoT-v3, test on NF-BoT-IoT-v3
-09_live_monitoring/       Step 9   live replay: detector -> Prometheus -> Grafana
-10_arm_cortex/            Step 10  GraphSAGE in C99 on the Tiva C LaunchPad (+ EduBase-V2 LCD)
-    firmware/                      gnn_infer.c (GNN), main_tm4c.c (board), edubase_lcd.c, generated headers
-    keil/                          ready Keil µVision project
+01_synthetic_network/     Step 1   synthetic network generation, training and comparison
+02_real_data/             Step 2   real-data preparation, audits, graph construction and entropy
+03_find_hacked_devices/   Step 3   device-level compromised-device detection and ablations
+04_classify_connections/  Step 4   connection-level attack classification
+05_model_optimization/    Step 5   compression, edge conversion, simulation and demo
+06_results/               Step 6   consolidated evaluation figures and result summaries
+07_neo4j/                 Step 7   graph exploration/export using Neo4j
+08_cross_dataset/         Step 8   generalization to a separate dataset/network
+09_live_monitoring/       Step 9   live replay, detector, Prometheus and Grafana
+10_arm_cortex/            Step 10  C99 inference on the Tiva C LaunchPad (+ EduBase-V2 LCD)
 
-results/    every result file (index in results/README.md, training logs in results/logs/)
-figures/    every figure
-models/     the trained small models
-examples/   one real test window for the demo
-data/       how to get the dataset (data/synthetic/ holds the synthetic network)
-scripts/    run_all.ps1 / run_all.sh: every step in order
-tools/      Prometheus, Grafana, Zig, the Keil device pack: downloaded locally, not in Git
-```
+Each numbered stage may contain:
+  README.md       stage overview and research-methodology hand-off
+  results/        copies of relevant result tables, audit files and logs (where available)
+  figures/        copies of relevant plots (where available)
+  data/ or models/ stage-specific supporting artifacts when relevant
+
+Shared source locations are intentionally retained for backward compatibility with existing scripts:
+results/    canonical experiment outputs and logs; scripts may continue writing here
+figures/    canonical generated figures used by the root README and scripts
+models/     canonical trained/exported models
+examples/   demo input window
+data/       dataset instructions and synthetic network data
+scripts/     run_all.ps1 / run_all.sh: experiment orchestration
+
+**Important:** stage-local artifact files are copies for easier reading, not a second source of truth. If you rerun experiments, check the canonical `results/`, `figures/`, `models/` and `data/` locations first; refresh the stage copies when outputs change. No Python/C source, tests, model weights, datasets, or original result files were modified by this organization pass.
 
 ## Code map
 
