@@ -28,6 +28,8 @@ Every number in the READMEs comes from a file here. Training logs are in [`logs/
 | File | Made by | What is in it |
 |---|---|---|
 | `synthetic_results.csv`, `synthetic_curves.csv`, `synthetic_predictions.csv` | `01_synthetic_network/train_and_compare.py` | Synthetic network, early stopping |
+| `synthetic_results_more.csv` | `01_synthetic_network/more_synthetic_models.py` | GraphSAGE, SepGNN, MLP, LR, linear SVM, Decision Tree, XGBoost (+ neighbour mean) on the same synthetic folds |
+| `compress_device_models.csv` | `05_model_optimization/compress_device_models.py` | Every device model: 8-bit and 50/70/90% pruning (or smaller trees), zero-day MCC, size, ms per window (seed 0) |
 | `synthetic_results_fixed150.csv` | the earlier version | Synthetic network, fixed 150 epochs (kept for comparison) |
 | `data_audit.txt`, `ttl_shortcut.txt` | `02_real_data/check_data.py`, `check_ttl.py` | Repeated flows; the TTL shortcut |
 | `node_classification_*.csv`, `node_per_class_*.csv`, `node_scores_*.csv.gz` | `03_find_hacked_devices/train_device_models.py` | Device-level GNNs and baselines |
