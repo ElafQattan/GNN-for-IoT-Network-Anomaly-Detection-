@@ -20,6 +20,8 @@ Every number in the READMEs comes from a file here. Training logs are in [`logs/
 | `heterophily.csv` | `02_real_data/check_heterophily.py` | Who the attackers' neighbours are, training vs test period |
 | `leakage_audit.txt`, `.csv` (+ `_entropy`) | `02_real_data/check_leakage.py` | Split integrity, repeats, attacker identity, single-feature shortcuts |
 | `hybrid_model.csv` | `03_find_hacked_devices/hybrid_model.py` | XGBoost + GraphSAGE / MLP combinations, zero-day and new network |
+| `multiclass.csv`, `multiclass_per_type.csv` | `03_find_hacked_devices/multiclass_and_anomaly.py` | Naming the attack type (normal + 9 types): known attacks and zero-day |
+| `anomaly_detection.csv` | same | Isolation Forest and autoencoder trained on normal devices only, zero-day |
 | `cross_dataset_devices*.csv` | `08_cross_dataset/cross_dataset_devices.py` | Train ToN-IoT, test BoT-IoT (`ton->bot`), and inside BoT-IoT (`bot->bot`) |
 | `cross_dataset_devices_per_class*.csv` | same | Share of attackers found per attack type |
 
