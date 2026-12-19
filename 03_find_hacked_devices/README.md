@@ -6,6 +6,8 @@ The course task on real traffic: for every device in every window, is it hacked?
 |---|---|---|
 | `train_device_models.py` | Trains GCN, GAT, GraphSAGE and 4 baselines; tests on known attacks and on zero-day attacks | `results/node_classification_*.csv` |
 | `training_curves.py` | Loss and MCC after every epoch, and the epoch early stopping keeps | `figures/training_curves.png` |
+| `train_edge_aware_gnn.py` | Edge-aware GNN (connection features in every message) against GraphSAGE, SepGNN and MLP; threshold 0.5, validation threshold and leave-one-attack-type-out (LOAO) threshold | `results/edge_aware_gnn_*.csv` |
+| `threshold_baselines.py` | Logistic regression, Random Forest and XGBoost with the same two thresholds (fair comparison) | `results/threshold_baselines_zd60.csv` |
 | `graph_ablation.py` | Does the graph itself help? GNNs on the real, a rewired and a random graph, against LR, Decision Tree, RF, **XGBoost**, XGBoost + neighbour mean and MLP | `results/graph_ablation_*.csv` |
 
 **Where to look in `train_device_models.py`:**
@@ -121,6 +123,41 @@ Scenarios:
 
 ```bash
 python 03_find_hacked_devices/hybrid_model.py --seeds 4      # ~3 min, writes results/hybrid_model.csv
+```
+
+## Edge-aware GNN and threshold selection (`train_edge_aware_gnn.py`, 4 seeds, zero-day MCC)
+
+Two changes aimed at the weak zero-day results of the GNNs (92 device features, no entropy):
+
+1. **Edge-aware GNN.** Every message from a neighbour also carries the features of the connection itself
+   (`02_real_data/build_edge_features.py`), aggregated with mean and max, plus a separate own-feature channel.
+   An attacker's own attack flows reach it even when all its neighbours are normal.
+2. **Threshold chosen on training-period data.** *Validation threshold*: best MCC on the validation windows.
+   *LOAO threshold*: each of the 4 attack types seen in training (scanning, DDoS, DoS, injection) is held out in
+   turn, the model is trained without it, and the threshold with the best mean MCC on the held-out types is used.
+   The test windows are never used for any choice.
+
+| Model | Threshold 0.5 | Validation threshold | LOAO threshold | Recall (validation thr.) | False alarms (validation thr.) |
+|---|---|---|---|---|---|
+| **Edge-aware GNN** | **0.520** | **0.632 ± 0.039** | 0.458 | 76.0% | 0.93% |
+| SepGNN | 0.463 | 0.561 | 0.402 | 58.8% | 0.71% |
+| GraphSAGE | 0.438 | 0.441 ± 0.180 | 0.355 | 47.6% | 0.99% |
+| MLP | 0.479 | 0.621 | 0.423 | 55.4% | 0.33% |
+| Logistic regression | 0.426 | 0.187 | not run | 21.6% | 1.39% |
+| Random Forest | 0.683 | 0.282 | not run | 12.0% | 0.00% |
+| XGBoost | 0.726 | **0.744** | not run | 57.4% | 0.03% |
+
+- The edge-aware GNN is the best GNN: 0.520 at threshold 0.5 (highest recall of all models, 80.6%) and 0.632 with the validation threshold, the first GNN above 0.5 on zero-day. XGBoost stays best (0.744).
+- The MLP gains almost as much from the threshold (0.621), so part of the gain is the threshold, not the graph.
+- The LOAO threshold lowers MCC for every model: held-out types get lower scores, so it picks low thresholds (mostly 0.05-0.37) and false alarms rise to 3-5%. The unseen test attackers look more like known attacks (95.7% are machines that attacked in training).
+- The 0.5 column is a rerun; it matches `graph_ablation_zd60_sep_base.csv` up to run-to-run variation except Random Forest, whose zero-day MCC varies strongly between runs (scores of unseen attackers lie near 0.5).
+- Known attacks (random split, `results/edge_aware_gnn_random.csv`): edge-aware GNN 0.817 at 0.5 and 0.884 with the validation threshold.
+
+```bash
+python 02_real_data/build_edge_features.py data_raw/nf-ton-iot-v3/NF-ToN-IoT-v3.csv   # ~30 min, once
+python 03_find_hacked_devices/train_edge_aware_gnn.py                                  # ~2 h on CPU (run seeds in parallel with --seeds 0 1 / --seeds 2 3)
+python 03_find_hacked_devices/train_edge_aware_gnn.py --models edge --protocol random --tag random
+python 03_find_hacked_devices/threshold_baselines.py
 ```
 
 ## Research workflow
