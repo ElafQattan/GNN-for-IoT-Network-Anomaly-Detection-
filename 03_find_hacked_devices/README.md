@@ -153,9 +153,27 @@ Two changes aimed at the weak zero-day results of the GNNs (92 device features, 
 - The 0.5 column is a rerun; it matches `graph_ablation_zd60_sep_base.csv` up to run-to-run variation except Random Forest, whose zero-day MCC varies strongly between runs (scores of unseen attackers lie near 0.5).
 - Known attacks (random split, `results/edge_aware_gnn_random.csv`): edge-aware GNN 0.817 at 0.5 and 0.884 with the validation threshold.
 
+### Log-compressed features and unweighted loss (`--log-features --class-weight-power 0`)
+
+The high validation thresholds above show that the balanced class weights (attacker loss x16.7) and the long tails
+of some features push the scores of normal devices up. A second `log1p` on all device and connection features and
+plain cross-entropy (no class weights) fix this, with no threshold tuning (`results/edge_aware_gnn_zd60_log.csv`):
+
+| Model | MCC at 0.5 | Validation threshold | Precision | Recall | False alarms |
+|---|---|---|---|---|---|
+| **Edge-aware GNN** | **0.692 ± 0.053** | 0.688 | 73.5% | **66.0%** | 0.35% |
+| SepGNN | 0.665 ± 0.074 | 0.668 | 75.3% | 59.5% | 0.28% |
+| GraphSAGE | 0.639 ± 0.056 | 0.640 | 70.6% | 58.9% | 0.35% |
+| MLP | 0.718 ± 0.023 | 0.727 | 90.6% | 57.3% | 0.08% |
+| XGBoost (above) | 0.726 | 0.744 | 82.3% | 64.7% | 0.20% |
+
+- Every GNN gains 0.17-0.20 MCC at the plain threshold 0.5; the edge-aware GNN is within 0.034 of XGBoost and has the highest recall.
+- The MLP gains as much (0.718), so this gain comes from the input scaling and the loss, not from the graph.
+
 ```bash
 python 02_real_data/build_edge_features.py data_raw/nf-ton-iot-v3/NF-ToN-IoT-v3.csv   # ~30 min, once
 python 03_find_hacked_devices/train_edge_aware_gnn.py                                  # ~2 h on CPU (run seeds in parallel with --seeds 0 1 / --seeds 2 3)
+python 03_find_hacked_devices/train_edge_aware_gnn.py --log-features --class-weight-power 0 --no-loao --tag zd60_log
 python 03_find_hacked_devices/train_edge_aware_gnn.py --models edge --protocol random --tag random
 python 03_find_hacked_devices/threshold_baselines.py
 ```
