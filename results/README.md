@@ -19,6 +19,7 @@ Every number in the READMEs comes from a file here. Training logs are in [`logs/
 | `graph_ablation_zd60_entropy.csv` (+ `_rewiring`) | same, entropy graphs | All models with the entropy features |
 | `edge_aware_gnn_zd60.csv` | `03_find_hacked_devices/train_edge_aware_gnn.py` | Edge-aware GNN, GraphSAGE, SepGNN, MLP; thresholds 0.5 / validation / LOAO; zero-day |
 | `edge_aware_gnn_random.csv` | same, `--models edge --protocol random --tag random` | Edge-aware GNN on known attacks |
+| `edge_aware_gnn_zd60_log.csv` | same, `--log-features --class-weight-power 0 --no-loao --tag zd60_log` | Same four models with log-compressed features and unweighted loss; zero-day |
 | `threshold_baselines_zd60.csv` | `03_find_hacked_devices/threshold_baselines.py` | LR, Random Forest, XGBoost with threshold 0.5 and the validation threshold |
 | `heterophily.csv` | `02_real_data/check_heterophily.py` | Who the attackers' neighbours are, training vs test period |
 | `leakage_audit.txt`, `.csv` (+ `_entropy`) | `02_real_data/check_leakage.py` | Split integrity, repeats, attacker identity, single-feature shortcuts |

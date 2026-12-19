@@ -21,7 +21,11 @@ Models: GraphSAGE, SepGNN, MLP (same as train_device_models.py) and the edge-awa
 threshold 0.5, the threshold that is best on the normal validation windows, and the LOAO threshold.
 92 device features, 4 seeds.
 
+Option: --log-features --class-weight-power 0 (log1p of the heavy-tailed counts and bytes, plain cross-entropy):
+the balanced class weights push every score up and cause most of the false alarms on unseen attacks.
+
 Usage: python 03_find_hacked_devices/train_edge_aware_gnn.py [--protocol random --tag random]
+         [--log-features --class-weight-power 0 --no-loao --tag zd60_log]
          [--graphs data_raw/nf-ton-iot-v3/node_graphs.npz] [--edges data_raw/nf-ton-iot-v3/edge_features.npz]
 Output: results/edge_aware_gnn_zd60.csv (results/edge_aware_gnn_random.csv with --tag random)
 """
@@ -77,9 +81,12 @@ def run(model, x, ei, ea):
     return model(x, ei, ea) if isinstance(model, EdgeAwareGNN) else model(x, ei)
 
 
+WPOW = 1.0   # class-weight power: 1 = balanced weights, 0 = no class weights (--class-weight-power)
+
+
 def weights(y, mask):
     cnt = torch.bincount(y[mask], minlength=2).float()
-    return cnt.sum() / (2 * cnt.clamp(min=1))
+    return (cnt.sum() / (2 * cnt.clamp(min=1))) ** WPOW
 
 
 def fit(kind, x, ei, ea, y, tr, va, seed, epochs=None):
@@ -143,10 +150,17 @@ def main():
     ap.add_argument("--models", nargs="+", default=["sage", "sep", "mlp", "edge"])
     ap.add_argument("--tag", default="zd60")
     ap.add_argument("--protocol", default="temporal", choices=["temporal", "random"], help="random = known attacks, no LOAO")
+    ap.add_argument("--log-features", action="store_true", help="log1p of the (non-negative) device and connection features")
+    ap.add_argument("--class-weight-power", type=float, default=1.0, help="0 = plain cross-entropy")
+    ap.add_argument("--no-loao", action="store_true")
     args = ap.parse_args()
+    global WPOW
+    WPOW = args.class_weight_power
 
     g, e = np.load(args.graphs), np.load(args.edges)
     X_raw, y_np, win, atk = g["X"], g["y"].astype(np.int64), g["window"], g["attack"]
+    if args.log_features:
+        X_raw = np.log1p(X_raw)
     names = [str(a) for a in g["attack_names"]]
     n_win = len(g["t_start"])
     flow_offsets = np.concatenate([[0], np.cumsum(np.full(n_win, 50_000))])
@@ -154,6 +168,8 @@ def main():
     ei = torch.tensor(np.stack([np.concatenate([es, ed]), np.concatenate([ed, es])]), dtype=torch.long)
     # message j -> i, seen from the receiving device i: [flows i sent to j, flows j sent to i, both counts]
     fwd, bwd = e["fwd"], e["bwd"]
+    if args.log_features:
+        fwd, bwd = np.log1p(np.clip(fwd, 0, None)), np.log1p(np.clip(bwd, 0, None))
     lf, lb = np.log1p(e["n_fwd"])[:, None], np.log1p(e["n_bwd"])[:, None]
     ea_raw = np.vstack([np.hstack([bwd, fwd, lb, lf]),          # first half: j = edge_src, i = edge_dst
                         np.hstack([fwd, bwd, lf, lb])]).astype(np.float32)
@@ -181,7 +197,7 @@ def main():
         T = lambda a: torch.from_numpy(a)
         for kind in args.models:
             pairs = []
-            for f_tr, f_va, f_sc in (folds if args.protocol == "temporal" else []):
+            for f_tr, f_va, f_sc in (folds if args.protocol == "temporal" and not args.no_loao else []):
                 fm, _ = fit(kind, x, ei, ea, y, T(f_tr), T(f_va), seed)
                 with torch.no_grad():
                     fp_ = torch.softmax(run(fm, x, ei, ea), 1)[:, 1].numpy()
