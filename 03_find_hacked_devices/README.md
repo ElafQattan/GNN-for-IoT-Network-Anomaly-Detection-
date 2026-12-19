@@ -178,6 +178,38 @@ python 03_find_hacked_devices/train_edge_aware_gnn.py --models edge --protocol r
 python 03_find_hacked_devices/threshold_baselines.py
 ```
 
+## Fixing heterophily with a two-hop graph (`homophily_graphs.py`, `train_two_hop_gnn.py`, `xgb_two_hop.py`)
+
+In the original graph an attacker's neighbours are its victims, so averaging over them hides it. Attackers of the
+same campaign hit the same victims, so in the **two-hop graph** (two devices are linked when they share a neighbour;
+neighbours with more than 200 links are skipped) they become neighbours of each other. The graphs are built without
+labels; labels are only used to measure them (`results/homophily_graphs.csv`):
+
+| Graph | Attacker neighbours of attackers | Attacker neighbours of normal devices | Attackers with an attacker neighbour | DDoS attackers |
+|---|---|---|---|---|
+| Original links | 18.6% | 31.8% | 40.8% | 0.1% |
+| Two-hop (shared neighbour) | 21.5% | 9.1% | **95.4%** | **33.9%** |
+| kNN on features (k = 10) | 26.2% | 1.9% | 90.9% | 10.2% |
+
+Zero-day device detection, mean of 4 seeds, threshold 0.5 (`results/two_hop_gnn_zd60.csv`, `results/xgb_two_hop_zd60.csv`):
+
+| Model | MCC | Precision | Recall | False alarms |
+|---|---|---|---|---|
+| Edge-aware GNN (log features, unweighted loss) | 0.692 ± 0.053 | 73.5% | 66.0% | 0.35% |
+| Edge-aware GNN + two-hop channel | 0.713 ± 0.062 | 78.4% | 66.2% | 0.30% |
+| MLP, no graph | 0.718 ± 0.023 | 90.6% | 57.3% | 0.08% |
+| XGBoost, no graph | 0.726 ± 0.032 | 82.3% | 64.7% | 0.20% |
+| **XGBoost + two-hop features** | **0.791 ± 0.007** | 91.6% | 68.8% | 0.09% |
+
+- The two-hop graph carries information the device's own features do not: XGBoost improves in every seed (0.784-0.799), the best zero-day result so far.
+- The GNN gains less (0.713, on par with the MLP) and varies between seeds (0.622-0.756). A kNN feature graph gave 0.661 in seed 0 and was not run further.
+
+```bash
+python 03_find_hacked_devices/homophily_graphs.py
+python 03_find_hacked_devices/train_two_hop_gnn.py --variants 2hop --out two_hop_gnn_zd60.csv   # ~20 min per seed on CPU
+python 03_find_hacked_devices/xgb_two_hop.py
+```
+
 ## Research workflow
 
 **Question.** Can the system identify compromised devices during later traffic, including attack types not represented in training?
