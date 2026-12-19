@@ -143,13 +143,13 @@ Two changes aimed at the weak zero-day results of the GNNs (92 device features, 
 | SepGNN | 0.463 | 0.561 | 0.402 | 58.8% | 0.71% |
 | GraphSAGE | 0.438 | 0.441 ± 0.180 | 0.355 | 47.6% | 0.99% |
 | MLP | 0.479 | 0.621 | 0.423 | 55.4% | 0.33% |
-| Logistic regression | 0.426 | 0.187 | not run | 21.6% | 1.39% |
-| Random Forest | 0.683 | 0.282 | not run | 12.0% | 0.00% |
-| XGBoost | 0.726 | **0.744** | not run | 57.4% | 0.03% |
+| Logistic regression | 0.423 | 0.188 | 0.291 | 21.5% | 1.35% |
+| Random Forest | 0.683 | 0.282 | 0.534 | 12.0% | 0.00% |
+| XGBoost | 0.726 | **0.744** | 0.690 | 57.4% | 0.03% |
 
 - The edge-aware GNN is the best GNN: 0.520 at threshold 0.5 (highest recall of all models, 80.6%) and 0.632 with the validation threshold, the first GNN above 0.5 on zero-day. XGBoost stays best (0.744).
 - The MLP gains almost as much from the threshold (0.621), so part of the gain is the threshold, not the graph.
-- The LOAO threshold lowers MCC for every model: held-out types get lower scores, so it picks low thresholds (mostly 0.05-0.37) and false alarms rise to 3-5%. The unseen test attackers look more like known attacks (95.7% are machines that attacked in training).
+- The LOAO threshold lowers MCC for every model, the baselines included (`threshold_baselines.py` uses the same folds): held-out types get lower scores, so it picks low thresholds (mostly 0.05-0.37) and false alarms rise to 3-5%. The unseen test attackers look more like known attacks (95.7% are machines that attacked in training).
 - The 0.5 column is a rerun; it matches `graph_ablation_zd60_sep_base.csv` up to run-to-run variation except Random Forest, whose zero-day MCC varies strongly between runs (scores of unseen attackers lie near 0.5).
 - Known attacks (random split, `results/edge_aware_gnn_random.csv`): edge-aware GNN 0.817 at 0.5 and 0.884 with the validation threshold.
 
