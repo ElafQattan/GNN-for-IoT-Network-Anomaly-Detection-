@@ -12,6 +12,8 @@
 
 <p align="center"><img src="figures/zd_summary.png" width="680"></p>
 
+**Technical report:** [`report/GNN_for_IoT_Networks_report.pdf`](report/GNN_for_IoT_Networks_report.pdf) (Word and LaTeX source in [`report/`](report/)).
+
 ## Contents
 
 - [Overview](#overview)
@@ -25,6 +27,7 @@
 - [Code map](#code-map)
 - [Verification and reproducibility](#verification-and-reproducibility)
 - [Limitations](#limitations)
+- [Technical report](report/)
 
 ## Overview
 
@@ -48,6 +51,7 @@ MCC, mean of 4 seeds unless stated. Full tables are in each step's README and in
 | Known attacks, real traffic | XGBoost + neighbour mean | 0.927 | the real links help every GNN (+0.04 to +0.12 vs a rewired graph) |
 | **Zero-day**, real traffic | **XGBoost + 12 entropy features** | **0.848** | 78% of attackers found, 0.1% false alarms; GraphSAGE 0.458 |
 | **New network** (ToN-IoT → BoT-IoT) | **XGBoost + MLP, stacked** | **0.828** | GraphSAGE 0.659, MLP 0.630; XGBoost alone 0.461, Random Forest 0.152 |
+| **Zero-day**, best GNN | Edge-aware GNN, log-compressed features, unweighted loss | 0.692 | 66.0% of attackers found, 0.35% false alarms; was 0.520 ([details](03_find_hacked_devices/README.md#edge-aware-gnn-and-threshold-selection-train_edge_aware_gnnpy-4-seeds-zero-day-mcc)) |
 | Zero-day attack *connections* (edge level) | GCN | 0.777 | 90.6% of attack connections found |
 | Compression | GraphSAGE, 8-bit | – | 47 KB → **12 KB**; connection model 173 KB → 40 KB; Random Forest 85.2 MB |
 | **ARM Cortex-M4F board** (80 MHz) | GraphSAGE, 8-bit | – | **40–54 ms per window**, **82 of 82** device decisions equal to PyTorch |
