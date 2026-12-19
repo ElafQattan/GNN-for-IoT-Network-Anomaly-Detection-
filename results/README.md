@@ -20,6 +20,9 @@ Every number in the READMEs comes from a file here. Training logs are in [`logs/
 | `edge_aware_gnn_zd60.csv` | `03_find_hacked_devices/train_edge_aware_gnn.py` | Edge-aware GNN, GraphSAGE, SepGNN, MLP; thresholds 0.5 / validation / LOAO; zero-day |
 | `edge_aware_gnn_random.csv` | same, `--models edge --protocol random --tag random` | Edge-aware GNN on known attacks |
 | `edge_aware_gnn_zd60_log.csv` | same, `--log-features --class-weight-power 0 --no-loao --tag zd60_log` | Same four models with log-compressed features and unweighted loss; zero-day |
+| `homophily_graphs.csv` | `03_find_hacked_devices/homophily_graphs.py` | Share of attacker neighbours in the original, two-hop and kNN graphs |
+| `two_hop_gnn_zd60.csv` | `03_find_hacked_devices/train_two_hop_gnn.py --variants 2hop` | Edge-aware GNN with a two-hop channel; zero-day |
+| `xgb_two_hop_zd60.csv` | `03_find_hacked_devices/xgb_two_hop.py` | XGBoost with and without two-hop neighbour features; zero-day |
 | `threshold_baselines_zd60.csv` | `03_find_hacked_devices/threshold_baselines.py` | LR, Random Forest, XGBoost with threshold 0.5, the validation threshold and the LOAO threshold |
 | `heterophily.csv` | `02_real_data/check_heterophily.py` | Who the attackers' neighbours are, training vs test period |
 | `leakage_audit.txt`, `.csv` (+ `_entropy`) | `02_real_data/check_leakage.py` | Split integrity, repeats, attacker identity, single-feature shortcuts |
