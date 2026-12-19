@@ -1,0 +1,39 @@
+Reproduction check, 2026-12-16 (same code, same data, CPU, gnn_env: Python 3.10, torch 2.14.1, PyG 2.8.1, xgboost 3.2.0)
+
+Each saved result was produced again from scratch and compared with the file in results/.
+
+1. 02_real_data/check_leakage.py (base and --tag _entropy)
+   leakage_audit.txt/.csv, leakage_audit_entropy.txt/.csv : byte-identical
+   (after switching the audit to the training script's window_parts split)
+
+2. 03_find_hacked_devices/graph_ablation.py --tag repro_entropy --protocols temporal --test-start 0.6
+   --unseen-only --gnns sage sep --null-graphs rewired --graphs .../node_graphs_entropy.npz
+   vs graph_ablation_zd60_entropy.csv (temporal rows): 40 of 40 rows, largest MCC difference 0.0
+   (the duplicate output was then deleted)
+
+3. 03_find_hacked_devices/hybrid_model.py --seeds 4
+   vs the earlier hybrid_model.csv: 96 of 96 rows, largest MCC difference 0.0
+
+4. 02_real_data/check_heterophily.py: 93.8% / 98.3% normal neighbours, 55.4% / 15.5% attacker-to-normal
+   links (train / test period), the same values reported before the script existed
+
+5. 10_arm_cortex/export_model_c.py: model_weights.h, test_windows.h, arm_reference.csv identical
+   firmware/host_test.c (zig cc -O2): PASS, largest difference to PyTorch 5.96e-08,
+   same decision as PyTorch on all 82 devices. (Run on the Tiva C board later the same day: PASS,
+   40-54 ms per window; see results/arm_board_output.txt.)
+
+Not repeated here: the connection-level models (step 4, ~1.5 min per epoch) and the cross-dataset run (step 8).
+
+Folder restructure, 2026-12-19 (seven step folders; the scripts above now live here):
+  02_real_data/            -> 2_data_preparation/ (add_entropy_features.py -> 3_entropy_features/)
+  03_find_hacked_devices/  -> 4_device_detection/      08_cross_dataset/ -> 4_device_detection/
+  04_classify_connections/ -> 5_connection_classification/
+  05_model_optimization/, 06_results/, 07_neo4j/ -> 6_evaluation_optimization/ (demo -> 7_edge_deployment/)
+  09_live_monitoring/, 10_arm_cortex/ -> 7_edge_deployment/
+  results/, figures/, models/ -> the results/, figures/ and models/ folder of the step that made each file
+After the move, on a clean copy of the repository: demo.py, collect_results.py, confidence.py,
+main_figures.py, extra_figures.py, zero_day_figures.py, cost_scenario.py, check_heterophily.py,
+export_to_neo4j.py, make_demo_window.py, synthetic_figures.py and export_model_c.py were re-run.
+Every csv/txt/h/npz/cypher file they write is byte-identical to the saved one; node_scores_final.csv.gz
+differs only in the gzip time stamp (same content). host_test.c: PASS, 5.96e-08. check_board_output.py
+on the saved board log: PASS. Unit tests (tests/): 3 of 3 OK. The long training scripts were not re-run.

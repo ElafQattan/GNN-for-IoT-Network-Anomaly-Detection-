@@ -1,2 +1,0 @@
-dataset_gb,days,days_per_month,sites,price_per_gb,hardware_per_site,gb_per_site_month,cloud_per_year,edge_once,payback_months,cloud_3y,saving_3y,rf_update_bytes,sage_update_bytes
-5.303,6,31,100,2.0,85.0,27.4,65760.0,8500.0,1.551,197280.0,188780.0,8938789700,4083000

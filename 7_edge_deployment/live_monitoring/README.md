@@ -1,0 +1,30 @@
+# Live monitoring with Grafana
+
+The compressed device GraphSAGE from step 6 ([`6_evaluation_optimization`](../../6_evaluation_optimization/)) (12 KB, 8-bit) works as a gateway detector. Real traffic windows are **replayed** in time order, one 50,000-flow device graph every few seconds. Each window's results go to **Prometheus**, and **Grafana** shows them as a live dashboard.
+
+<p align="center"><img src="../figures/grafana_dashboard.png" width="760"></p>
+
+This is a replay of recorded traffic, not a capture from a live network. Because the labels are known, the dashboard can also show true alerts, false alarms and missed attackers.
+
+| File | What it does |
+|---|---|
+| `live_detector.py` | Replays the windows, runs the model, publishes metrics on `http://localhost:8000/metrics` and writes every alert to `7_edge_deployment/results/live_alerts_<dataset>.csv` |
+| `prometheus.yml` | Prometheus reads the detector every 2 s |
+| `grafana/provisioning/` | The Prometheus data source and the dashboard, loaded automatically |
+| `grafana/dashboards/gnn_ids.json` | The dashboard |
+| `start_monitoring.ps1` | Starts all three with one command (and downloads Prometheus 3.17.0 and Grafana 13.4.0 into `tools/` the first time) |
+
+```powershell
+powershell -ExecutionPolicy Bypass -File 7_edge_deployment/live_monitoring/start_monitoring.ps1 -Dataset ton -Interval 2
+# open http://localhost:3000/d/gnn-ids  (no login).  -Dataset bot replays NF-BoT-IoT-v3 (see `4_device_detection`).  Ctrl+C stops all.
+```
+
+**Dashboard:**
+- Windows processed, recall, false-alarm rate, missed attackers, false alarms, and model time per window.
+- Attackers vs alerts in each window, and devices and links per window.
+- A table of the devices flagged right now (IP, probability, ground truth).
+- Running totals, and model time with its 95th percentile.
+
+**Measured during our replay** (laptop CPU, one window per second, 43 windows of 17 to 49 devices): the model time per window had a median of **2.5 ms** and a 95th percentile of 8.5 ms, with one slow window at 109 ms. Step 6 ([`gateway_simulation.py`](../../6_evaluation_optimization/gateway_simulation.py)) has the full gateway timing on all test windows, including graph building.
+
+On Linux or macOS, start `prometheus --config.file=7_edge_deployment/live_monitoring/prometheus.yml` and Grafana with `GF_PATHS_PROVISIONING=7_edge_deployment/live_monitoring/grafana/provisioning` and `GNN_DASHBOARDS=7_edge_deployment/live_monitoring/grafana/dashboards`, then run `python 7_edge_deployment/live_monitoring/live_detector.py`.
