@@ -1,4 +1,4 @@
-# the dataset is downloaded separately (data/README.md)
+# the dataset is downloaded separately (2_data_preparation/README.md)
 data_raw/
 *.zip
 # Python
@@ -8,7 +8,7 @@ __pycache__/
 venv/
 *_env/
 
-# tools downloaded by 09_live_monitoring/start_monitoring.ps1 and the C compiler for step 10
+# tools downloaded by 7_edge_deployment/live_monitoring/start_monitoring.ps1 and the C compiler for 7_edge_deployment/arm_cortex
 tools/
 *.exe
 *.pdb
