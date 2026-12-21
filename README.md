@@ -51,7 +51,7 @@ MCC, mean of 4 seeds unless stated. Full tables are in each step's README and in
 | Known attacks, real traffic | XGBoost + neighbour mean | 0.927 | the real links help every GNN (+0.04 to +0.12 vs a rewired graph) |
 | **Zero-day**, real traffic | **XGBoost + 12 entropy features** | **0.848** | 78% of attackers found, 0.1% false alarms; GraphSAGE 0.458 |
 | **New network** (ToN-IoT → BoT-IoT) | **XGBoost + MLP, stacked** | **0.828** | GraphSAGE 0.659, MLP 0.630; XGBoost alone 0.461, Random Forest 0.152 |
-| **Zero-day**, best GNN | Edge-aware GNN, log-compressed features, unweighted loss | 0.692 | 66.0% of attackers found, 0.35% false alarms; was 0.520 ([details](03_find_hacked_devices/README.md#edge-aware-gnn-and-threshold-selection-train_edge_aware_gnnpy-4-seeds-zero-day-mcc)) |
+| **Zero-day**, best GNN | Edge-aware GNN, log-compressed features, unweighted loss | 0.691 | 66.0% of attackers found, 0.35% false alarms; was 0.520 ([details](03_find_hacked_devices/README.md#edge-aware-gnn-and-threshold-selection-train_edge_aware_gnnpy-4-seeds-zero-day-mcc)) |
 | **Zero-day**, heterophily fixed | XGBoost + two-hop graph features | 0.791 | devices that share a victim are linked: 95.4% of attackers get an attacker neighbour; GNN + two-hop 0.713 |
 | Zero-day attack *connections* (edge level) | GCN | 0.777 | 90.6% of attack connections found |
 | Compression | GraphSAGE, 8-bit | – | 47 KB → **12 KB**; connection model 173 KB → 40 KB; Random Forest 85.2 MB |

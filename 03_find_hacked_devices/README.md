@@ -161,13 +161,13 @@ plain cross-entropy (no class weights) fix this, with no threshold tuning (`resu
 
 | Model | MCC at 0.5 | Validation threshold | Precision | Recall | False alarms |
 |---|---|---|---|---|---|
-| **Edge-aware GNN** | **0.692 ± 0.053** | 0.688 | 73.5% | **66.0%** | 0.35% |
+| **Edge-aware GNN** | **0.691 ± 0.056** | 0.688 | 73.5% | **66.0%** | 0.35% |
 | SepGNN | 0.665 ± 0.074 | 0.668 | 75.3% | 59.5% | 0.28% |
 | GraphSAGE | 0.639 ± 0.056 | 0.640 | 70.6% | 58.9% | 0.35% |
 | MLP | 0.718 ± 0.023 | 0.727 | 90.6% | 57.3% | 0.08% |
 | XGBoost (above) | 0.726 | 0.744 | 82.3% | 64.7% | 0.20% |
 
-- Every GNN gains 0.17-0.20 MCC at the plain threshold 0.5; the edge-aware GNN is within 0.034 of XGBoost and has the highest recall.
+- Every GNN gains 0.17-0.20 MCC at the plain threshold 0.5; the edge-aware GNN is within 0.035 of XGBoost and has the highest recall.
 - The MLP gains as much (0.718), so this gain comes from the input scaling and the loss, not from the graph.
 
 ```bash
@@ -195,7 +195,7 @@ Zero-day device detection, mean of 4 seeds, threshold 0.5 (`results/two_hop_gnn_
 
 | Model | MCC | Precision | Recall | False alarms |
 |---|---|---|---|---|
-| Edge-aware GNN (log features, unweighted loss) | 0.692 ± 0.053 | 73.5% | 66.0% | 0.35% |
+| Edge-aware GNN (log features, unweighted loss) | 0.691 ± 0.056 | 73.5% | 66.0% | 0.35% |
 | Edge-aware GNN + two-hop channel | 0.713 ± 0.062 | 78.4% | 66.2% | 0.30% |
 | MLP, no graph | 0.718 ± 0.023 | 90.6% | 57.3% | 0.08% |
 | XGBoost, no graph | 0.726 ± 0.032 | 82.3% | 64.7% | 0.20% |
